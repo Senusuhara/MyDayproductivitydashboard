@@ -57,14 +57,6 @@ export default function Dashboard({ navigate }) {
               >
                 Add task
               </Button>
-              <Button
-                size="large"
-                ghost
-                icon={hasReview ? <CheckCircleOutlined /> : <EditOutlined />}
-                onClick={() => navigate('review')}
-              >
-                End-of-day review
-              </Button>
             </Space>
           </Col>
           <Col xs={24} md={14} lg={10}>
@@ -152,10 +144,16 @@ export default function Dashboard({ navigate }) {
           <Card
             title="Today's tasks"
             extra={
-              <Space>
+              <Space wrap size={8}>
                 <Tag color={label.color}>{label.text}</Tag>
                 <Button type="link" onClick={() => navigate('tasks')}>
                   All tasks
+                </Button>
+                <Button
+                  icon={hasReview ? <CheckCircleOutlined /> : <EditOutlined />}
+                  onClick={() => navigate('review')}
+                >
+                  End-of-day review
                 </Button>
               </Space>
             }
