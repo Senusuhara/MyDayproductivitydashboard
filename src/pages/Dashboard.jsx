@@ -104,18 +104,18 @@ export default function Dashboard({ navigate }) {
 
       <Row gutter={[16, 16]}>
         <Col xs={12} lg={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Completed today" value={completed} suffix={`/ ${todays.length}`} prefix={<CheckCircleOutlined />} />
           </Card>
         </Col>
         <Col xs={12} lg={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Daily goal" value={goalPct} suffix="%" prefix={<TrophyOutlined />} />
             <Progress percent={goalPct} showInfo={false} size="small" />
           </Card>
         </Col>
         <Col xs={12} lg={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic
               title={`Streak (score ≥ ${scoreGoal})`}
               value={streak}
@@ -125,7 +125,7 @@ export default function Dashboard({ navigate }) {
           </Card>
         </Col>
         <Col xs={12} lg={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic
               title="High priority left"
               value={todays.filter((t) => t.priority === 'high' && !t.completed).length}

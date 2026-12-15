@@ -89,22 +89,22 @@ export default function Analytics() {
 
       <Row gutter={[16, 16]}>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Average score" value={avgScore ?? '—'} suffix={avgScore != null ? '/ 100' : ''} />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Completion rate" value={total ? Math.round((done / total) * 100) : 0} suffix="%" />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Tasks completed" value={done} suffix={`/ ${total}`} />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic
               title="Average mood"
               value={avgMood ? `${MOODS[Math.round(avgMood) - 1]} ${avgMood.toFixed(1)}` : '—'}

@@ -44,22 +44,22 @@ export default function Tracker() {
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Row gutter={[16, 16]}>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="7-day avg score" value={avg ?? '—'} suffix={avg != null ? '/ 100' : ''} />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Done this week" value={weekDone} suffix={`/ ${weekTotal}`} />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Best day (7d)" value={best ? dayjs(best.date).format('ddd D') : '—'} />
           </Card>
         </Col>
         <Col xs={12} md={6}>
-          <Card>
+          <Card className="myday-stat">
             <Statistic title="Current streak" value={streak} suffix={streak === 1 ? 'day' : 'days'} />
           </Card>
         </Col>
