@@ -76,3 +76,24 @@ body {
 .myday-stat {
   height: 100%;
 }
+
+.myday-hero-quote {
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.myday-hero-quote-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (max-width: 991px) {
+  .myday-hero-quote {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+  }
+}
