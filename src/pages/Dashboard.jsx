@@ -35,7 +35,7 @@ export default function Dashboard({ navigate }) {
   };
 
   return (
-    <Space direction="vertical" size={20} style={{ width: '100%' }}>
+    <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <div className="myday-hero">
         <Row gutter={[16, 16]} align="middle">
           <Col xs={24} lg={8}>
@@ -114,7 +114,7 @@ export default function Dashboard({ navigate }) {
         />
       )}
 
-      <Row gutter={[16, 16]}>
+      <Row gutter={[12, 12]}>
         <Col xs={12} lg={6}>
           <Card className="myday-stat">
             <Statistic title="Completed today" value={completed} suffix={`/ ${todays.length}`} prefix={<CheckCircleOutlined />} />
