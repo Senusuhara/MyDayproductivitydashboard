@@ -6,6 +6,12 @@
  * Each category falls back gracefully if one or more sources fail.
  */
 export const FEEDS = {
+  world: [
+    { name: 'BBC World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+    { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+    { name: 'The Guardian – World', url: 'https://www.theguardian.com/world/rss' },
+    { name: 'NPR World', url: 'https://feeds.npr.org/1004/rss.xml' },
+  ],
   technology: [
     { name: 'BBC Technology', url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
     { name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index' },

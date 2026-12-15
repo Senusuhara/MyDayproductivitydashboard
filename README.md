@@ -13,7 +13,7 @@ the browser and is stored in **localStorage**. No paid APIs, databases, hosting,
 | **Productivity tracker** | 7-day rings, a calendar with a score on each day, and per-day details |
 | **Daily review** | Mood, wins, challenges, lessons and tomorrow's focus. Review any past day. Full report history table |
 | **Quotes** | 60 curated quotes stored locally. A deterministic quote of the day, plus favourites |
-| **News** | Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
+| **News** | World, Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
 | **Analytics** | Score trend, planned vs completed, priority split, weekday averages and category table (Recharts) |
 | **Passcode lock** | Optional lock screen when the app opens in a new tab or session. Lock button in the header, auto-lock when idle, and a 30-second wait after 5 wrong tries |
 | **Settings** | Name, light, dark or system theme, accent colour, goals, reminder hour, JSON export and import (merge or replace) |

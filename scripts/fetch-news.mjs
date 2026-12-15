@@ -24,8 +24,9 @@ const parser = new XMLParser({
   attributeNamePrefix: '@_',
   textNodeName: '#text',
   cdataPropName: false,
-  processEntities: true,
-  htmlEntities: true,
+  // Entities are decoded by `decode()` below instead of by the parser. Some large
+  // feeds exceed the parser's entity-expansion safety limit otherwise.
+  processEntities: false,
 });
 
 const asArray = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -42,14 +43,17 @@ const decode = (s) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'");
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&'); // last, so "&amp;lt;" stays as the text "&lt;"
+
+const stripTags = (s) => s.replace(/<[^>]*>/g, ' ');
 
 const clean = (html, max = 220) => {
-  const plain = decode(String(html).replace(/<[^>]*>/g, ' '))
+  // Strip tags both before and after decoding: some feeds escape their HTML.
+  const plain = stripTags(decode(stripTags(String(html))))
     .replace(/\s+/g, ' ')
     .trim();
   return plain.length > max ? `${plain.slice(0, max - 1).trimEnd()}…` : plain;
@@ -59,18 +63,18 @@ const linkOf = (item) => {
   // RSS: <link>url</link>; Atom: <link href="" rel="alternate"/>
   const links = asArray(item.link);
   for (const l of links) {
-    if (typeof l === 'string') return l.trim();
-    if (l && l['@_href'] && (!l['@_rel'] || l['@_rel'] === 'alternate')) return l['@_href'];
+    if (typeof l === 'string') return decode(l.trim());
+    if (l && l['@_href'] && (!l['@_rel'] || l['@_rel'] === 'alternate')) return decode(l['@_href']);
   }
-  return text(item.guid) || '';
+  return decode(text(item.guid) || '');
 };
 
 const imageOf = (item) => {
   const media = asArray(item['media:content']).concat(asArray(item['media:thumbnail']));
   const m = media.find((x) => x && x['@_url']);
-  if (m) return m['@_url'];
+  if (m) return decode(m['@_url']);
   const enc = asArray(item.enclosure).find((e) => e && /^image\//.test(e['@_type'] || ''));
-  return enc ? enc['@_url'] : null;
+  return enc ? decode(enc['@_url']) : null;
 };
 
 async function fetchFeed(feed) {

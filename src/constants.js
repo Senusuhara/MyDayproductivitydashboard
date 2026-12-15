@@ -18,6 +18,7 @@ export const CATEGORIES = ['Work', 'Study', 'Personal', 'Health', 'Errands', 'Ot
 export const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
 export const NEWS_CATEGORIES = [
+  { key: 'world', label: 'World' },
   { key: 'technology', label: 'Technology' },
   { key: 'emerging', label: 'Emerging Tech' },
   { key: 'science', label: 'Science' },

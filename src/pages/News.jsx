@@ -99,7 +99,11 @@ export default function News() {
                   <Result
                     status="info"
                     title="No headlines in this category right now"
-                    subTitle="All sources for this category failed during the last collection. They will be retried on the next scheduled update."
+                    subTitle={
+                      cat
+                        ? 'All sources for this category failed during the last collection. They will be retried on the next scheduled update.'
+                        : 'This category is not in the news file yet. It will appear after the next news update.'
+                    }
                   />
                 )}
               </>
