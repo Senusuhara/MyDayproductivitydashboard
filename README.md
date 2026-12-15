@@ -15,6 +15,7 @@ the browser and is stored in **localStorage**. No paid APIs, databases, hosting,
 | **Quotes** | 60 curated quotes stored locally. A deterministic quote of the day, plus favourites |
 | **News** | Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
 | **Analytics** | Score trend, planned vs completed, priority split, weekday averages and category table (Recharts) |
+| **Passcode lock** | Optional lock screen when the app opens in a new tab or session. Lock button in the header, auto-lock when idle, and a 30-second wait after 5 wrong tries |
 | **Settings** | Name, light, dark or system theme, accent colour, goals, reminder hour, JSON export and import (merge or replace) |
 
 ### Productivity score
@@ -24,6 +25,13 @@ A day counts towards the **streak** when its score is at or above the target set
 ### History is never lost
 At midnight (Asia/Colombo), and whenever the app opens, MyDay saves a permanent snapshot report for each
 past day that has tasks. Past reports are never deleted. Imports **merge** by default.
+
+### Passcode lock (limitations)
+GitHub Pages has no server, so the lock runs entirely in the browser. MyDay never stores the passcode itself,
+only a salted PBKDF2-SHA256 hash under `myday:lock`. This hash is never included in exports. The lock keeps
+other people using the device out of the app, but it does **not** encrypt your data. Someone with the browser's
+developer tools can still read localStorage. A forgotten passcode cannot be recovered. The only way back in is
+to erase MyDay's data in that browser and then import a backup.
 
 ## Project structure
 

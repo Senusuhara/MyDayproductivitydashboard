@@ -3,6 +3,8 @@ export const TIMEZONE = 'Asia/Colombo';
 
 export const STORAGE_KEY = 'myday:data';
 export const NEWS_CACHE_KEY = 'myday:newsCache';
+export const LOCK_KEY = 'myday:lock'; // kept apart from user data so it is never exported
+export const UNLOCKED_SESSION_KEY = 'myday:unlocked';
 export const SCHEMA_VERSION = 1;
 
 export const PRIORITIES = {

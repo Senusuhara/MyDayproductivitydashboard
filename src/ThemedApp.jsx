@@ -5,6 +5,14 @@ import { useAppData } from './context/AppDataContext';
 import { buildTheme } from './theme';
 import AppShell from './components/AppShell';
 import { NewsProvider } from './context/NewsContext';
+import { LockProvider, useLock } from './context/LockContext';
+import LockScreen from './components/LockScreen';
+
+/** Shows the lock screen instead of the app while a passcode is set and not entered. */
+function LockGate({ children }) {
+  const { isLocked } = useLock();
+  return isLocked ? <LockScreen /> : children;
+}
 
 const prefersDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 
@@ -30,9 +38,13 @@ export default function ThemedApp() {
   return (
     <ConfigProvider theme={buildTheme(isDark, primaryColor)} locale={enGB}>
       <AntApp>
-        <NewsProvider>
-          <AppShell isDark={isDark} />
-        </NewsProvider>
+        <LockProvider>
+          <LockGate>
+            <NewsProvider>
+              <AppShell isDark={isDark} />
+            </NewsProvider>
+          </LockGate>
+        </LockProvider>
       </AntApp>
     </ConfigProvider>
   );

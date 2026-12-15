@@ -6,6 +6,7 @@ import {
   CalendarOutlined,
   CheckSquareOutlined,
   DashboardOutlined,
+  LockOutlined,
   MenuOutlined,
   MoonOutlined,
   ReadOutlined,
@@ -14,6 +15,7 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
+import { useLock } from '../context/LockContext';
 import useHashPage from '../hooks/useHashPage';
 import useReviewReminder from '../hooks/useReviewReminder';
 import LiveClock from './LiveClock';
@@ -45,6 +47,7 @@ const PAGE_KEYS = Object.keys(PAGES);
 
 export default function AppShell({ isDark }) {
   const { data, setPreferences } = useAppData();
+  const { hasPasscode, lock } = useLock();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.lg;
   const [page, navigate] = useHashPage(PAGE_KEYS, 'dashboard');
@@ -124,6 +127,11 @@ export default function AppShell({ isDark }) {
           </Space>
           <Space size="middle">
             {screens.sm && <LiveClock />}
+            {hasPasscode && (
+              <Tooltip title="Lock MyDay">
+                <Button shape="circle" aria-label="Lock" icon={<LockOutlined />} onClick={lock} />
+              </Tooltip>
+            )}
             <Tooltip title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>
               <Button
                 shape="circle"

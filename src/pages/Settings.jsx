@@ -21,6 +21,7 @@ import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { exportToFile, readImportFile } from '../utils/exportImport';
 import { clearNewsCache } from '../utils/storage';
+import PasscodeSettings from '../components/PasscodeSettings';
 
 export default function Settings() {
   const { data, setPreferences, replaceAll, mergeAll } = useAppData();
@@ -123,6 +124,8 @@ export default function Settings() {
         </Card>
       </Col>
       <Col xs={24} lg={10}>
+        <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <PasscodeSettings />
         <Card title="Backup & restore">
           <Typography.Paragraph type="secondary">
             Everything is stored in this browser’s localStorage. Export a JSON backup regularly, and import it on
@@ -147,6 +150,7 @@ export default function Settings() {
             Clear news cache
           </Button>
         </Card>
+        </Space>
       </Col>
 
       <Modal
