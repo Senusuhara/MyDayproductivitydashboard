@@ -1,0 +1,149 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { App, Button, Grid, Layout, Menu, Space, Spin, Tooltip, Typography } from 'antd';
+import {
+  BarChartOutlined,
+  BookOutlined,
+  CalendarOutlined,
+  CheckSquareOutlined,
+  DashboardOutlined,
+  MenuOutlined,
+  MoonOutlined,
+  ReadOutlined,
+  SettingOutlined,
+  SunOutlined,
+  ThunderboltOutlined,
+} from '@ant-design/icons';
+import { useAppData } from '../context/AppDataContext';
+import useHashPage from '../hooks/useHashPage';
+import useReviewReminder from '../hooks/useReviewReminder';
+import LiveClock from './LiveClock';
+import Dashboard from '../pages/Dashboard';
+import Tasks from '../pages/Tasks';
+import Tracker from '../pages/Tracker';
+import Review from '../pages/Review';
+import Quotes from '../pages/Quotes';
+import Settings from '../pages/Settings';
+
+// Heavier pages (charts / network) are loaded on demand.
+const News = lazy(() => import('../pages/News'));
+const Analytics = lazy(() => import('../pages/Analytics'));
+
+const { Sider, Header, Content, Footer } = Layout;
+
+const PAGES = {
+  dashboard: { label: 'Dashboard', icon: <DashboardOutlined />, component: Dashboard },
+  tasks: { label: 'Tasks', icon: <CheckSquareOutlined />, component: Tasks },
+  tracker: { label: 'Productivity', icon: <ThunderboltOutlined />, component: Tracker },
+  review: { label: 'Daily Review', icon: <CalendarOutlined />, component: Review },
+  news: { label: 'News', icon: <ReadOutlined />, component: News },
+  analytics: { label: 'Analytics', icon: <BarChartOutlined />, component: Analytics },
+  quotes: { label: 'Quotes', icon: <BookOutlined />, component: Quotes },
+  settings: { label: 'Settings', icon: <SettingOutlined />, component: Settings },
+};
+
+const PAGE_KEYS = Object.keys(PAGES);
+
+export default function AppShell({ isDark }) {
+  const { data, setPreferences } = useAppData();
+  const screens = Grid.useBreakpoint();
+  const isMobile = !screens.lg;
+  const [page, navigate] = useHashPage(PAGE_KEYS, 'dashboard');
+  const [collapsed, setCollapsed] = useState(isMobile);
+  const { notification } = App.useApp();
+
+  useReviewReminder(notification, () => navigate('review'));
+
+  useEffect(() => setCollapsed(isMobile), [isMobile]);
+
+  const Page = PAGES[page].component;
+
+  const go = (key) => {
+    navigate(key);
+    if (isMobile) setCollapsed(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider
+        width={232}
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        collapsedWidth={isMobile ? 0 : 72}
+        trigger={null}
+        style={{
+          position: isMobile ? 'fixed' : 'sticky',
+          top: 0,
+          height: '100vh',
+          zIndex: 100,
+          borderRight: `1px solid ${isDark ? '#1f2230' : '#eceef5'}`,
+          boxShadow: isMobile && !collapsed ? '0 0 40px rgba(0,0,0,.25)' : undefined,
+        }}
+      >
+        <div className="myday-brand">
+          <img src="./favicon.svg" alt="" className="myday-brand-logo" />
+          {!collapsed && <span>MyDay</span>}
+        </div>
+        <Menu
+          mode="inline"
+          selectedKeys={[page]}
+          onClick={({ key }) => go(key)}
+          style={{ borderInlineEnd: 0, padding: '0 8px' }}
+          items={Object.entries(PAGES).map(([key, p]) => ({ key, icon: p.icon, label: p.label }))}
+        />
+      </Sider>
+      {isMobile && !collapsed && (
+        <div
+          onClick={() => setCollapsed(true)}
+          style={{ position: 'fixed', inset: 0, zIndex: 99, background: 'rgba(0,0,0,.35)' }}
+        />
+      )}
+      <Layout>
+        <Header
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: `1px solid ${isDark ? '#1f2230' : '#eceef5'}`,
+          }}
+        >
+          <Space>
+            <Button
+              type="text"
+              aria-label="Toggle menu"
+              icon={<MenuOutlined />}
+              onClick={() => setCollapsed((c) => !c)}
+            />
+            <Typography.Title level={4} style={{ margin: 0 }}>
+              {PAGES[page].label}
+            </Typography.Title>
+          </Space>
+          <Space size="middle">
+            {screens.sm && <LiveClock />}
+            <Tooltip title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>
+              <Button
+                shape="circle"
+                aria-label="Toggle theme"
+                icon={isDark ? <SunOutlined /> : <MoonOutlined />}
+                onClick={() => setPreferences({ theme: isDark ? 'light' : 'dark' })}
+              />
+            </Tooltip>
+          </Space>
+        </Header>
+        <Content style={{ padding: 24, maxWidth: 1400, width: '100%', margin: '0 auto' }}>
+          <Suspense fallback={<Spin size="large" style={{ display: 'block', margin: '80px auto' }} />}>
+            <Page navigate={go} />
+          </Suspense>
+        </Content>
+        <Footer style={{ textAlign: 'center', fontSize: 12, opacity: 0.7 }}>
+          MyDay · Data stays in this browser · {data.tasks.length} tasks ·{' '}
+          {Object.keys(data.reports).length} daily reports
+        </Footer>
+      </Layout>
+    </Layout>
+  );
+}

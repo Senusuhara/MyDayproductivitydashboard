@@ -1,0 +1,73 @@
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme='dark'] body {
+  background: #0b0d14;
+}
+
+.myday-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 22px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.2px;
+}
+
+.myday-brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.myday-hero {
+  border-radius: 16px;
+  padding: 24px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+}
+
+.myday-hero .ant-typography,
+.myday-hero .ant-statistic-title,
+.myday-hero .ant-statistic-content {
+  color: #fff !important;
+}
+
+.myday-quote {
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.myday-task-done .ant-typography {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.myday-cal-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.myday-news-item:hover {
+  background: rgba(79, 70, 229, 0.05);
+}
+
+@media (max-width: 576px) {
+  .myday-hero {
+    padding: 18px;
+  }
+  .ant-layout-content {
+    padding: 12px !important;
+  }
+}
