@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Each person can read and write only their own data. Documents can't be deleted,
+// because MyDay never removes history (single tasks are removed by an update).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, create, update: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

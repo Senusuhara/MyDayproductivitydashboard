@@ -49,7 +49,7 @@ export default function Dashboard({ navigate }) {
                 ? `${completed} of ${todays.length} tasks done`
                 : 'Plan your day by adding a few tasks'}
             </Typography.Text>
-            <Space wrap style={{ marginTop: 16 }}>
+            <Space wrap style={{ display: 'flex', marginTop: 16 }}>
               <Button
                 size="large"
                 icon={<PlusOutlined />}

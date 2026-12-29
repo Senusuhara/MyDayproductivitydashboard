@@ -1,3 +1,7 @@
+:root {
+  --myday-gradient: linear-gradient(135deg, #15803d 0%, #16a34a 55%, #65a30d 100%);
+}
+
 html,
 body,
 #root {
@@ -10,7 +14,7 @@ body {
 }
 
 [data-theme='dark'] body {
-  background: #0b0d14;
+  background: #0a100c;
 }
 
 .myday-brand {
@@ -34,7 +38,7 @@ body {
   border-radius: 16px;
   padding: 24px;
   color: #fff;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+  background: var(--myday-gradient);
 }
 
 .myday-hero .ant-typography,
@@ -60,7 +64,7 @@ body {
 }
 
 .myday-news-item:hover {
-  background: rgba(79, 70, 229, 0.05);
+  background: rgba(22, 163, 74, 0.06);
 }
 
 @media (max-width: 576px) {
@@ -105,7 +109,6 @@ body {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.75;
 }
 
 @media (max-width: 991px) {
@@ -123,4 +126,13 @@ body {
   textarea {
     font-size: 16px !important;
   }
+}
+
+.myday-fullscreen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  padding: 16px;
+  background: var(--myday-gradient);
 }

@@ -105,10 +105,10 @@ export default function Tasks() {
           setSelected([]);
         }}
         items={[
-          { key: 'today', label: tabLabel('Today', groups.today.length, '#4f46e5'), children: table(groups.today) },
-          { key: 'upcoming', label: tabLabel('Upcoming', groups.upcoming.length, '#0ea5e9'), children: table(groups.upcoming) },
+          { key: 'today', label: tabLabel('Today', groups.today.length, '#16a34a'), children: table(groups.today) },
+          { key: 'upcoming', label: tabLabel('Upcoming', groups.upcoming.length, '#0d9488'), children: table(groups.upcoming) },
           { key: 'overdue', label: tabLabel('Overdue', groups.overdue.length, '#ef4444'), children: table(groups.overdue) },
-          { key: 'completed', label: tabLabel('Completed', groups.completed.length, '#16a34a'), children: table(groups.completed) },
+          { key: 'completed', label: tabLabel('Completed', groups.completed.length, '#65a30d'), children: table(groups.completed) },
           { key: 'all', label: tabLabel('All', groups.all.length, '#64748b'), children: table(groups.all) },
         ]}
       />

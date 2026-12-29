@@ -5,6 +5,8 @@ export const STORAGE_KEY = 'myday:data';
 export const NEWS_CACHE_KEY = 'myday:newsCache';
 export const LOCK_KEY = 'myday:lock'; // kept apart from user data so it is never exported
 export const UNLOCKED_SESSION_KEY = 'myday:unlocked';
+export const ACCOUNT_CHOICE_KEY = 'myday:accountChoice'; // 'local' = use without an account
+export const DATA_MOVED_KEY = 'myday:dataMovedTo'; // account that already has this device's data
 export const SCHEMA_VERSION = 1;
 
 export const PRIORITIES = {
@@ -26,10 +28,14 @@ export const NEWS_CATEGORIES = [
   { key: 'bollywood', label: 'Bollywood' },
 ];
 
+export const BRAND_COLOR = '#16a34a'; // also in scripts/generate-icons.mjs, favicon.svg and the manifest
+export const OLD_BRAND_COLORS = ['#4f46e5', '#15803d']; // earlier defaults
+export const PALETTE = 'light-green'; // change together with BRAND_COLOR
+
 export const DEFAULT_PREFERENCES = {
   userName: '',
   theme: 'light', // 'light' | 'dark' | 'system'
-  primaryColor: '#4f46e5',
+  primaryColor: BRAND_COLOR,
   dailyGoal: 5, // tasks to complete per day
   scoreGoal: 70, // productivity score (0-100) that counts towards a streak
   newsRefreshMins: 30,

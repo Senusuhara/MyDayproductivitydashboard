@@ -1,8 +1,9 @@
 # MyDay
 
 A zero-cost personal productivity dashboard: plan your day, track productivity, write an end-of-day
-review, read daily news and see your analytics. Built with **React + Vite + Ant Design**. Everything runs in
-the browser and is stored in **localStorage**. No paid APIs, databases, hosting, or AI services.
+review, read daily news and see your analytics. Built with **React + Vite + Ant Design**. Data is kept in your
+own free **Firebase** account and synced between devices, or only in the browser (**localStorage**) if you prefer.
+No paid APIs, databases, hosting, or AI services.
 
 ## Features
 
@@ -15,6 +16,7 @@ the browser and is stored in **localStorage**. No paid APIs, databases, hosting,
 | **Quotes** | 60 curated quotes stored locally. A deterministic quote of the day, plus favourites |
 | **News** | World, Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
 | **Analytics** | Score trend, planned vs completed, priority split, weekday averages and category table (Recharts) |
+| **Account and sync** | Optional email and password sign-in. Tasks, reports, favourites and settings sync between devices and work offline |
 | **Passcode lock** | Optional lock screen when the app opens in a new tab or session. Lock button in the header, auto-lock when idle, and a 30-second wait after 5 wrong tries |
 | **Installable app** | Add it to an iPhone, Android or desktop Home Screen. Opens full screen, works offline, and offers an update when a new version is published |
 | **Settings** | Name, light, dark or system theme, accent colour, goals, reminder hour, JSON export and import (merge or replace) |
@@ -27,19 +29,40 @@ A day counts towards the **streak** when its score is at or above the target set
 At midnight (Asia/Colombo), and whenever the app opens, MyDay saves a permanent snapshot report for each
 past day that has tasks. Past reports are never deleted. Imports **merge** by default.
 
+### Accounts and sync (Firebase, free)
+Without a Firebase project MyDay works with localStorage only. To turn on accounts:
+
+1. Create a project at <https://console.firebase.google.com> and stay on the free **Spark** plan (no card needed).
+2. **Authentication → Sign-in method:** enable **Email/Password**.
+3. **Firestore Database → Create database:** choose **production mode** and a location near you. The location
+   can't be changed later.
+4. **Firestore Database → Rules:** paste the contents of `firestore.rules` and **Publish**.
+5. **Project settings → Your apps → Web (`</>`):** register the app and copy its config into
+   `src/cloud/config.js`. The config is public by design. The sign-in and the rules protect the data.
+6. After creating your own account in MyDay, turn off **Authentication → Settings → User actions → Enable create
+   (sign-up)** so that strangers can't use up your free quota.
+
+Data is stored as one document per month (`users/{uid}/months/{YYYY-MM}`) plus one for settings, which keeps daily
+use far below the free limits. The rules don't allow documents to be deleted. Offline changes are kept on the
+device and uploaded later. Data already on a device is offered for upload after signing in, and the device copy is
+kept as a backup.
+
+To test without touching real data, install the Firebase CLI, run
+`firebase emulators:start --project demo-myday`, and then `npm run dev:emulator`.
+
 ### Passcode lock (limitations)
 GitHub Pages has no server, so the lock runs entirely in the browser. MyDay never stores the passcode itself,
 only a salted PBKDF2-SHA256 hash under `myday:lock`. This hash is never included in exports. The lock keeps
 other people using the device out of the app, but it does **not** encrypt your data. Someone with the browser's
-developer tools can still read localStorage. A forgotten passcode cannot be recovered. The only way back in is
-to erase MyDay's data in that browser and then import a backup.
+developer tools can still read the data stored in it. A forgotten passcode cannot be recovered. The only way back in is
+to erase MyDay's data in that browser (which also signs you out), then sign in again or import a backup.
 
 ### Install on a phone or computer (free, no app store)
 - **iPhone / iPad:** open the site in **Safari**, tap **Share → Add to Home Screen → Add**.
 - **Android / desktop:** open it in Chrome or Edge and use **Settings → Install app**, or the browser's install menu.
 
-Each device keeps its own data. On iPhone the installed app is also separate from Safari, so it starts empty:
-export a JSON backup in Safari, then import it in the installed app.
+Sign in on each device to see the same data. Without an account each device keeps its own. On iPhone the installed
+app is also separate from Safari, so it starts empty: export a JSON backup in Safari, then import it in the app.
 
 `scripts/pwa-plugin.mjs` writes `dist/sw.js` at build time from `scripts/sw-template.js`. The service worker runs
 only in production builds, so test it with `npm run build` and `npm run preview`. Run `npm run icons` if the logo
@@ -67,8 +90,11 @@ changes.
 │   ├── theme.js                   # AntD theme tokens
 │   ├── constants.js               # priorities, categories, default preferences, storage keys
 │   ├── styles.css
+│   ├── cloud/                     # Firebase config, client and data layout
+│   ├── store/                     # reducer + data store (localStorage or cloud)
 │   ├── context/
-│   │   ├── AppDataContext.jsx     # reducer + localStorage persistence + midnight rollover
+│   │   ├── AppDataContext.jsx     # app data for the UI + midnight rollover
+│   │   ├── AccountContext.jsx     # sign-in and sync state
 │   │   └── NewsContext.jsx        # fetch / refresh / cache news
 │   ├── hooks/
 │   │   ├── useHashPage.js         # tiny hash router (works on GitHub Pages)
@@ -77,12 +103,13 @@ changes.
 │   ├── pages/                     # Dashboard, Tasks, Tracker, Review, News, Analytics, Quotes, Settings
 │   ├── data/quotes.js             # local curated quotes
 │   └── utils/                     # date (Day.js + timezone), storage, productivity, export/import
+├── firestore.rules                # who can read and write the online data
 ├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-### localStorage data model
+### Data model (localStorage and JSON export)
 
 `myday:data`
 ```json
@@ -95,9 +122,9 @@ changes.
                "mood": 4, "wins": "", "challenges": "", "lessons": "", "tomorrowFocus": "",
                "autoGenerated": false, "createdAt": "ISO", "updatedAt": "ISO" } },
   "favouriteQuotes": ["q12"],
-  "preferences": { "userName": "", "theme": "light", "primaryColor": "#4f46e5", "dailyGoal": 5,
+  "preferences": { "userName": "", "theme": "light", "primaryColor": "#16a34a", "dailyGoal": 5,
                    "scoreGoal": 70, "newsRefreshMins": 30, "reviewReminderHour": 20, "reviewReminders": true },
-  "meta": { "createdAt": "ISO", "lastOpenedDate": "2026-12-15" }
+  "meta": { "createdAt": "ISO", "lastOpenedDate": "2026-12-15", "palette": "light-green" }
 }
 ```
 `myday:newsCache` holds the last news file that loaded successfully.
@@ -158,4 +185,4 @@ without extra configuration.
 ## Tech (all free and open source)
 
 React 18 · Vite · Ant Design 5 · @ant-design/icons · Recharts · Day.js (timezone `Asia/Colombo`) ·
-fast-xml-parser (build-time only) · GitHub Pages · GitHub Actions
+Firebase (free Spark plan) · fast-xml-parser (build-time only) · GitHub Pages · GitHub Actions

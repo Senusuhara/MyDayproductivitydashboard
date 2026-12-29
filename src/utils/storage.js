@@ -1,4 +1,13 @@
-import { DEFAULT_PREFERENCES, NEWS_CACHE_KEY, SCHEMA_VERSION, STORAGE_KEY } from '../constants';
+import {
+  BRAND_COLOR,
+  DATA_MOVED_KEY,
+  DEFAULT_PREFERENCES,
+  NEWS_CACHE_KEY,
+  OLD_BRAND_COLORS,
+  PALETTE,
+  SCHEMA_VERSION,
+  STORAGE_KEY,
+} from '../constants';
 
 /**
  * Data model saved in localStorage under STORAGE_KEY:
@@ -25,8 +34,17 @@ export const createEmptyData = () => ({
   reports: {},
   favouriteQuotes: [],
   preferences: { ...DEFAULT_PREFERENCES },
-  meta: { createdAt: new Date().toISOString(), lastOpenedDate: null },
+  meta: { createdAt: new Date().toISOString(), lastOpenedDate: null, palette: PALETTE },
 });
+
+/**
+ * Data saved under an earlier theme holds that theme's default accent. Move it
+ * to the new default once; `meta.palette` records that, so a colour picked later stays.
+ */
+const migratePalette = (preferences, meta) =>
+  meta?.palette !== PALETTE && OLD_BRAND_COLORS.includes(preferences.primaryColor)
+    ? { ...preferences, primaryColor: BRAND_COLOR }
+    : preferences;
 
 /** Ensure any loaded/imported object has every expected field. */
 export const normalizeData = (raw) => {
@@ -37,8 +55,8 @@ export const normalizeData = (raw) => {
     tasks: Array.isArray(raw.tasks) ? raw.tasks.filter((t) => t && t.id && t.title) : [],
     reports: raw.reports && typeof raw.reports === 'object' ? raw.reports : {},
     favouriteQuotes: Array.isArray(raw.favouriteQuotes) ? raw.favouriteQuotes : [],
-    preferences: { ...base.preferences, ...(raw.preferences || {}) },
-    meta: { ...base.meta, ...(raw.meta || {}) },
+    preferences: migratePalette({ ...base.preferences, ...(raw.preferences || {}) }, raw.meta),
+    meta: { ...base.meta, ...(raw.meta || {}), palette: PALETTE },
   };
 };
 
@@ -61,6 +79,17 @@ export const saveData = (data) => {
     return false;
   }
 };
+
+/** Data on this device not yet added to the given account (or, without one, to any account). */
+export const deviceDataFor = (accountId = null) => {
+  const movedTo = localStorage.getItem(DATA_MOVED_KEY);
+  if (movedTo && (!accountId || movedTo === accountId)) return null;
+  const data = loadData();
+  return data.tasks.length || Object.keys(data.reports).length ? data : null;
+};
+/** The device copy is kept as a safety net; the marker stops it being offered again. */
+export const markDeviceDataMoved = (accountId) => localStorage.setItem(DATA_MOVED_KEY, accountId);
+export const forgetMovedMarker = () => localStorage.removeItem(DATA_MOVED_KEY);
 
 export const loadNewsCache = () => {
   try {

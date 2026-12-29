@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../public/icons');
-const BRAND = [0x4f, 0x46, 0xe5];
+const BRAND = [0x16, 0xa3, 0x4a];
 const WHITE = [255, 255, 255];
 
 // All distances use the logo's 64×64 coordinate system.

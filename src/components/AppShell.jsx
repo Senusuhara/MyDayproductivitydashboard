@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { App, Button, Grid, Layout, Menu, Space, Spin, Tooltip, Typography } from 'antd';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Alert, App, Button, Grid, Layout, Menu, Space, Spin, Tooltip, Typography } from 'antd';
 import {
   BarChartOutlined,
   BookOutlined,
@@ -15,10 +15,13 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
+import { useAccount } from '../context/AccountContext';
 import { useLock } from '../context/LockContext';
+import { getSaveFailed, subscribe } from '../store/dataStore';
 import useHashPage from '../hooks/useHashPage';
 import useReviewReminder from '../hooks/useReviewReminder';
 import LiveClock from './LiveClock';
+import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
 import Tracker from '../pages/Tracker';
@@ -48,6 +51,8 @@ const PAGE_KEYS = Object.keys(PAGES);
 export default function AppShell({ isDark }) {
   const { data, setPreferences } = useAppData();
   const { hasPasscode, lock } = useLock();
+  const { status: accountStatus } = useAccount();
+  const saveFailed = useSyncExternalStore(subscribe, getSaveFailed);
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.lg;
   const [page, navigate] = useHashPage(PAGE_KEYS, 'dashboard');
@@ -80,7 +85,7 @@ export default function AppShell({ isDark }) {
           top: 0,
           height: '100vh',
           zIndex: 100,
-          borderRight: `1px solid ${isDark ? '#1f2230' : '#eceef5'}`,
+          borderRight: `1px solid ${isDark ? '#1d2b21' : '#e3eee5'}`,
           boxShadow: isMobile && !collapsed ? '0 0 40px rgba(0,0,0,.25)' : undefined,
         }}
       >
@@ -111,7 +116,7 @@ export default function AppShell({ isDark }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: `1px solid ${isDark ? '#1f2230' : '#eceef5'}`,
+            borderBottom: `1px solid ${isDark ? '#1d2b21' : '#e3eee5'}`,
           }}
         >
           <Space>
@@ -127,6 +132,7 @@ export default function AppShell({ isDark }) {
           </Space>
           <Space size="middle">
             {screens.sm && <LiveClock />}
+            <SyncStatus />
             {hasPasscode && (
               <Tooltip title="Lock MyDay">
                 <Button shape="circle" aria-label="Lock" icon={<LockOutlined />} onClick={lock} />
@@ -143,12 +149,21 @@ export default function AppShell({ isDark }) {
           </Space>
         </Header>
         <Content style={{ padding: 24, maxWidth: 1400, width: '100%', margin: '0 auto' }}>
+          {saveFailed && (
+            <Alert
+              type="error"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message="Your last change could not be saved"
+              description="This browser’s storage is full or blocked. Export a JSON backup in Settings before closing MyDay."
+            />
+          )}
           <Suspense fallback={<Spin size="large" style={{ display: 'block', margin: '80px auto' }} />}>
             <Page navigate={go} />
           </Suspense>
         </Content>
         <Footer style={{ textAlign: 'center', fontSize: 12, opacity: 0.7 }}>
-          MyDay · Data stays in this browser · {data.tasks.length} tasks ·{' '}
+          MyDay · {accountStatus === 'ready' ? 'Synced to your account' : 'Data stays in this browser'} · {data.tasks.length} tasks ·{' '}
           {Object.keys(data.reports).length} daily reports
         </Footer>
       </Layout>

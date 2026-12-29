@@ -46,7 +46,7 @@ export const scoreForDay = (tasks, reports, key) => {
 export const scoreLabel = (score) => {
   if (score == null) return { text: 'No tasks', color: 'default' };
   if (score >= 90) return { text: 'Outstanding', color: 'green' };
-  if (score >= 70) return { text: 'Productive', color: 'blue' };
+  if (score >= 70) return { text: 'Productive', color: 'lime' };
   if (score >= 40) return { text: 'Getting there', color: 'gold' };
   return { text: 'Needs focus', color: 'red' };
 };

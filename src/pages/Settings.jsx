@@ -21,12 +21,15 @@ import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { exportToFile, readImportFile } from '../utils/exportImport';
 import { clearNewsCache } from '../utils/storage';
+import { useAccount } from '../context/AccountContext';
+import AccountSettings from '../components/AccountSettings';
 import InstallCard from '../components/InstallCard';
 import PasscodeSettings from '../components/PasscodeSettings';
 
 export default function Settings() {
   const { data, setPreferences, replaceAll, mergeAll } = useAppData();
   const { message, notification } = App.useApp();
+  const isCloud = useAccount().status === 'ready';
   const [form] = Form.useForm();
   const [pending, setPending] = useState(null);
 
@@ -89,7 +92,7 @@ export default function Settings() {
                 <Form.Item name="primaryColor" label="Accent colour">
                   <ColorPicker
                     presets={[
-                      { label: 'Suggested', colors: ['#4f46e5', '#0ea5e9', '#16a34a', '#db2777', '#f97316', '#0f766e'] },
+                      { label: 'Suggested', colors: ['#16a34a', '#0f766e', '#4d7c0f', '#0369a1', '#4f46e5', '#be185d'] },
                     ]}
                   />
                 </Form.Item>
@@ -126,12 +129,14 @@ export default function Settings() {
       </Col>
       <Col xs={24} lg={10}>
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <AccountSettings />
         <InstallCard />
         <PasscodeSettings />
         <Card title="Backup & restore">
           <Typography.Paragraph type="secondary">
-            Everything is stored in this browser’s localStorage. Export a JSON backup regularly, and import it on
-            another device or browser.
+            {isCloud
+              ? 'Your data is kept in your account. A JSON export now and then gives you a second copy of your own.'
+              : 'Everything is stored in this browser’s localStorage. Export a JSON backup regularly, and import it on another device or browser.'}
           </Typography.Paragraph>
           <Space wrap>
             <Button type="primary" icon={<DownloadOutlined />} onClick={() => exportToFile(data)}>
@@ -175,7 +180,7 @@ export default function Settings() {
           <Typography.Paragraph>
             The file contains <b>{pending.tasks.length}</b> tasks and <b>{Object.keys(pending.reports).length}</b>{' '}
             daily reports. <b>Merge</b> keeps everything you have and adds or updates items from the file.{' '}
-            <b>Replace</b> discards your current data in this browser.
+            <b>Replace</b> discards your current data {isCloud ? 'in your account, on every device' : 'in this browser'}.
           </Typography.Paragraph>
         )}
       </Modal>

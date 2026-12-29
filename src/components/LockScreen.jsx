@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, App, Button, Card, Form, Input, Typography } from 'antd';
+import { Alert, App, Button, Form, Input, Typography } from 'antd';
 import { LockOutlined, UnlockOutlined } from '@ant-design/icons';
 import { useLock } from '../context/LockContext';
 import { useAppData } from '../context/AppDataContext';
+import { useAccount } from '../context/AccountContext';
+import FullScreenCard from './FullScreenCard';
 
 /** Removes every MyDay key from this browser and reloads. */
 const eraseEverything = () => {
@@ -16,7 +18,8 @@ const eraseEverything = () => {
 export default function LockScreen() {
   const { unlock, cooldownUntil } = useLock();
   const { data } = useAppData();
-  const { modal } = App.useApp();
+  const { status, signOut } = useAccount();
+  const { modal, message } = App.useApp();
   const [form] = Form.useForm();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -47,37 +50,37 @@ export default function LockScreen() {
     }
   };
 
+  // Without signing out, erasing the passcode would open the account to anyone.
+  const usesAccount = status !== 'off' && status !== 'local';
+  const erase = async () => {
+    try {
+      if (usesAccount) await signOut({ force: true });
+      eraseEverything();
+    } catch {
+      message.error('Could not sign out, so nothing was erased. Please try again.');
+    }
+  };
+
   const forgot = () =>
     modal.confirm({
       title: 'Forgot your passcode?',
       content: (
         <Typography.Paragraph>
           The passcode can’t be recovered because it is never stored. The only way back in is to{' '}
-          <b>erase all MyDay data in this browser</b>: tasks, reports, favourites and settings. If you have a JSON
-          backup, you can import it afterwards. This cannot be undone.
+          <b>erase all MyDay data in this browser</b>
+          {usesAccount
+            ? ' and sign out. Everything synced to your account stays there, and you get it back by signing in. Changes that are not uploaded yet are lost.'
+            : ': tasks, reports, favourites and settings. If you have a JSON backup, you can import it afterwards. This cannot be undone.'}
         </Typography.Paragraph>
       ),
-      okText: 'Erase everything',
+      okText: usesAccount ? 'Erase and sign out' : 'Erase everything',
       okButtonProps: { danger: true },
       cancelText: 'Keep my data',
-      onOk: eraseEverything,
+      onOk: erase,
     });
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        overflowY: 'auto',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%)',
-      }}
-    >
-      <Card style={{ width: '100%', maxWidth: 380, textAlign: 'center' }} styles={{ body: { padding: 32 } }}>
-        <img src="./favicon.svg" alt="" width={52} height={52} style={{ borderRadius: 12 }} />
+    <FullScreenCard>
         <Typography.Title level={3} style={{ margin: '12px 0 4px' }}>
           {data.preferences.userName ? `Welcome back, ${data.preferences.userName}` : 'MyDay is locked'}
         </Typography.Title>
@@ -116,7 +119,6 @@ export default function LockScreen() {
         <Button type="link" size="small" onClick={forgot} style={{ marginTop: 12 }}>
           Forgot passcode?
         </Button>
-      </Card>
-    </div>
+    </FullScreenCard>
   );
 }
