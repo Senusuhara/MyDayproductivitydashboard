@@ -21,7 +21,7 @@ export default function useReviewReminder(notification, openReview) {
       if (now().hour() < reviewReminderHour) return;
       sessionStorage.setItem(flag, '1');
       notification.info({
-        message: 'Time for your end-of-day review',
+        message: 'Time for your Day End review',
         description: 'Take two minutes to reflect on today and plan tomorrow.',
         duration: 0,
         placement: 'bottomRight',

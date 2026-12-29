@@ -104,7 +104,7 @@ export default function Review() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={15}>
           <Card
-            title="End-of-day review"
+            title="Day End"
             extra={
               <DatePicker
                 value={dayjs(date)}
