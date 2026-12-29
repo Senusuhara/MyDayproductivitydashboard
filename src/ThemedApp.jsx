@@ -7,6 +7,7 @@ import AppShell from './components/AppShell';
 import { NewsProvider } from './context/NewsContext';
 import { LockProvider, useLock } from './context/LockContext';
 import LockScreen from './components/LockScreen';
+import UpdatePrompt from './components/UpdatePrompt';
 
 /** Shows the lock screen instead of the app while a passcode is set and not entered. */
 function LockGate({ children }) {
@@ -33,11 +34,14 @@ export default function ThemedApp() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    // Colours the phone's status bar to match the app header.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#11131c' : '#ffffff');
   }, [isDark]);
 
   return (
     <ConfigProvider theme={buildTheme(isDark, primaryColor)} locale={enGB}>
       <AntApp>
+        <UpdatePrompt />
         <LockProvider>
           <LockGate>
             <NewsProvider>

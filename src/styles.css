@@ -116,3 +116,11 @@ body {
     border-top: 1px solid rgba(255, 255, 255, 0.3);
   }
 }
+
+/* iPhone zooms the whole page when a focused field's text is under 16px */
+@media (pointer: coarse) and (max-width: 991px) {
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+}

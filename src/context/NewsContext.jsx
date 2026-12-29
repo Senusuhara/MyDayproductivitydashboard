@@ -36,8 +36,8 @@ export function NewsProvider({ children }) {
       setError(
         err instanceof SyntaxError
           ? 'The news file is missing or invalid. Run “npm run fetch-news” locally, or check the GitHub Actions workflow.'
-          : navigator.onLine === false
-            ? 'You appear to be offline. Showing cached headlines if available.'
+          : navigator.onLine === false || err instanceof TypeError // fetch rejects with TypeError when unreachable
+            ? 'MyDay could not reach the news. Check your internet connection and try again.'
             : err.message,
       );
     } finally {

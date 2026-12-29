@@ -21,6 +21,7 @@ import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { exportToFile, readImportFile } from '../utils/exportImport';
 import { clearNewsCache } from '../utils/storage';
+import InstallCard from '../components/InstallCard';
 import PasscodeSettings from '../components/PasscodeSettings';
 
 export default function Settings() {
@@ -125,6 +126,7 @@ export default function Settings() {
       </Col>
       <Col xs={24} lg={10}>
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <InstallCard />
         <PasscodeSettings />
         <Card title="Backup & restore">
           <Typography.Paragraph type="secondary">
