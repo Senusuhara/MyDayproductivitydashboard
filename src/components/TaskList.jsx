@@ -1,11 +1,22 @@
+import { useState } from 'react';
 import { App, Button, Checkbox, Dropdown, Empty, List, Tag } from 'antd';
-import { DeleteOutlined, EditOutlined, MoreOutlined } from '@ant-design/icons';
+import { CheckOutlined, DeleteOutlined, EditOutlined, MoreOutlined, RightOutlined, UndoOutlined } from '@ant-design/icons';
 import { PRIORITIES } from '../constants';
 import { prettyDate } from '../utils/date';
+import SwipeRow from './SwipeRow';
+
+const SWIPED_KEY = 'myday:swiped';
 
 /** Phone version of the task table: one row per task, nothing to scroll sideways. */
-export default function TaskList({ tasks, onToggle, onEdit, onDelete, showDate, compact, selection }) {
+export default function TaskList({ tasks, onToggle, onEdit, onDelete, onTomorrow, showDate, compact, selection }) {
   const { modal } = App.useApp();
+  const [showHint, setShowHint] = useState(() => !localStorage.getItem(SWIPED_KEY));
+
+  const swipe = (action) => () => {
+    localStorage.setItem(SWIPED_KEY, '1');
+    setShowHint(false);
+    action();
+  };
 
   const confirmDelete = (task) =>
     modal.confirm({
@@ -37,6 +48,7 @@ export default function TaskList({ tasks, onToggle, onEdit, onDelete, showDate, 
       .join(' · ');
 
   return (
+    <>
     <List
       className="myday-tasklist"
       dataSource={tasks}
@@ -45,6 +57,23 @@ export default function TaskList({ tasks, onToggle, onEdit, onDelete, showDate, 
       locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No tasks here" /> }}
       renderItem={(t) => (
         <List.Item className={t.completed ? 'myday-task myday-task-finished' : 'myday-task'}>
+          <SwipeRow
+            right={
+              selection
+                ? null
+                : {
+                    icon: t.completed ? <UndoOutlined /> : <CheckOutlined />,
+                    label: t.completed ? 'Not done' : 'Done',
+                    className: 'is-done',
+                    run: swipe(() => onToggle(t)),
+                  }
+            }
+            left={
+              selection || t.completed
+                ? null
+                : { icon: <RightOutlined />, label: 'Tomorrow', className: 'is-later', run: swipe(() => onTomorrow(t)) }
+            }
+          >
           <label className="myday-task-check">
             <Checkbox
               checked={selection ? selection.selectedRowKeys.includes(t.id) : t.completed}
@@ -64,8 +93,13 @@ export default function TaskList({ tasks, onToggle, onEdit, onDelete, showDate, 
               <Button type="text" size="large" icon={<MoreOutlined />} aria-label={`More for ${t.title}`} />
             </Dropdown>
           )}
+          </SwipeRow>
         </List.Item>
       )}
     />
+    {showHint && !selection && tasks.some((t) => !t.completed) && (
+      <p className="myday-swipe-hint">Swipe right to finish a task, left to move it to tomorrow</p>
+    )}
+    </>
   );
 }

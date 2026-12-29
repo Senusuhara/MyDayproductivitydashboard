@@ -55,3 +55,30 @@ self.addEventListener('fetch', (event) => {
       .then((hit) => hit || fetch(request)),
   );
 });
+
+// The morning quote, sent by scripts/send-quotes.mjs
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data.json();
+  } catch {
+    // a push must always show something, so fall through to the defaults
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || 'MyDay', {
+      body: message.body || 'Your quote of the day is ready.',
+      icon: urlOf('icons/icon-192.png'),
+      tag: 'myday-quote',
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => w.url.startsWith(self.registration.scope));
+      return open ? open.focus() : self.clients.openWindow(self.registration.scope);
+    }),
+  );
+});

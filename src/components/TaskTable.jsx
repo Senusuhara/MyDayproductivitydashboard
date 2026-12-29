@@ -1,7 +1,8 @@
 import { App, Button, Checkbox, Empty, Popconfirm, Space, Table, Tag, Tooltip, Typography } from 'antd';
 import { DeleteOutlined, EditOutlined, FieldTimeOutlined } from '@ant-design/icons';
 import { PRIORITIES } from '../constants';
-import { prettyDate } from '../utils/date';
+import { DATE_FORMAT, fromKey, prettyDate } from '../utils/date';
+import celebrate from '../utils/celebrate';
 import { useAppData } from '../context/AppDataContext';
 import useIsPhone from '../hooks/useIsPhone';
 import TaskList from './TaskList';
@@ -10,7 +11,7 @@ const priorityOrder = { high: 0, medium: 1, low: 2 };
 
 /** Tasks with complete / edit / delete actions: a table, or a simpler list on phones. */
 export default function TaskTable({ tasks, onEdit, showDate = false, compact = false, rowSelection }) {
-  const { toggleTask, deleteTask } = useAppData();
+  const { data, today, toggleTask, updateTask, deleteTask } = useAppData();
   const { message } = App.useApp();
   const isPhone = useIsPhone();
 
@@ -23,7 +24,40 @@ export default function TaskTable({ tasks, onEdit, showDate = false, compact = f
 
   const onToggle = (task) => {
     toggleTask(task.id);
-    if (!task.completed) message.success(`Nice! “${task.title}” completed`);
+    if (task.completed) return;
+    const finishedToday =
+      task.date === today && data.tasks.every((t) => t.date !== today || t.completed || t.id === task.id);
+    if (isPhone && finishedToday) {
+      celebrate();
+      message.success('All done for today! 🎉');
+    } else {
+      message.success(`Nice! “${task.title}” completed`);
+    }
+  };
+
+  const onTomorrow = (task) => {
+    updateTask(task.id, { date: fromKey(today).add(1, 'day').format(DATE_FORMAT) });
+    const key = `moved-${task.id}`;
+    message.open({
+      key,
+      type: 'success',
+      duration: 5,
+      content: (
+        <>
+          Moved to tomorrow{' '}
+          <Button
+            type="link"
+            size="small"
+            onClick={() => {
+              updateTask(task.id, { date: task.date });
+              message.destroy(key);
+            }}
+          >
+            Undo
+          </Button>
+        </>
+      ),
+    });
   };
 
   const onDelete = (task) => {
@@ -38,6 +72,7 @@ export default function TaskTable({ tasks, onEdit, showDate = false, compact = f
         onToggle={onToggle}
         onEdit={onEdit}
         onDelete={onDelete}
+        onTomorrow={onTomorrow}
         showDate={showDate}
         compact={compact}
         selection={rowSelection}

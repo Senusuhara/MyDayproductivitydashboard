@@ -24,6 +24,7 @@ import { clearNewsCache } from '../utils/storage';
 import { useAccount } from '../context/AccountContext';
 import AccountSettings from '../components/AccountSettings';
 import InstallCard from '../components/InstallCard';
+import MorningQuoteSettings from '../components/MorningQuoteSettings';
 import PasscodeSettings from '../components/PasscodeSettings';
 
 export default function Settings() {
@@ -130,6 +131,7 @@ export default function Settings() {
       <Col xs={24} lg={10}>
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
         <AccountSettings />
+        <MorningQuoteSettings />
         <InstallCard />
         <PasscodeSettings />
         <Card title="Backup & restore">

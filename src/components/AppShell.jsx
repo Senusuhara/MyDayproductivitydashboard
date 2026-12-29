@@ -22,6 +22,7 @@ import useHashPage from '../hooks/useHashPage';
 import useReviewReminder from '../hooks/useReviewReminder';
 import useIsPhone from '../hooks/useIsPhone';
 import LiveClock from './LiveClock';
+import MorningQuote from './MorningQuote';
 import PhoneNav from './PhoneNav';
 import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
@@ -166,7 +167,13 @@ export default function AppShell({ isDark }) {
             />
           )}
           <Suspense fallback={<Spin size="large" style={{ display: 'block', margin: '80px auto' }} />}>
-            <Page navigate={go} />
+            {isPhone ? (
+              <div key={page} className="myday-page">
+                <Page navigate={go} />
+              </div>
+            ) : (
+              <Page navigate={go} />
+            )}
           </Suspense>
         </Content>
         {!isPhone && <Footer style={{ textAlign: 'center', fontSize: 12, opacity: 0.7 }}>
@@ -174,6 +181,7 @@ export default function AppShell({ isDark }) {
           {Object.keys(data.reports).length} daily reports
         </Footer>}
       </Layout>
+      {isPhone && <MorningQuote />}
       {isPhone && <PhoneNav pages={PAGES} page={page} onNavigate={go} />}
     </Layout>
   );

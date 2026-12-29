@@ -4,7 +4,7 @@ import { HeartFilled, HeartOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { quoteForDate, randomQuote } from '../data/quotes';
 
-/** Quote of the day: inside the banner on the web, in its own card on phones. */
+/** Quote of the day inside the web banner. Phones use PhoneQuote. */
 export default function HeroQuote() {
   const { data, today, toggleFavouriteQuote } = useAppData();
   const [quote, setQuote] = useState(() => quoteForDate(today));
@@ -23,7 +23,7 @@ export default function HeroQuote() {
             <Button
               type="text"
               aria-label="Favourite quote"
-              icon={isFav ? <HeartFilled className="myday-quote-loved" /> : <HeartOutlined />}
+              icon={isFav ? <HeartFilled style={{ color: '#fecdd3' }} /> : <HeartOutlined />}
               onClick={() => toggleFavouriteQuote(quote.id)}
             />
           </Tooltip>

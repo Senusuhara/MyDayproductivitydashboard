@@ -16,6 +16,8 @@ import useIsPhone from '../hooks/useIsPhone';
 import TaskTable from '../components/TaskTable';
 import TaskFormModal from '../components/TaskFormModal';
 import HeroQuote from '../components/HeroQuote';
+import PhoneQuote from '../components/PhoneQuote';
+import WeekStrip from '../components/WeekStrip';
 import NewsHeadlines from '../components/NewsHeadlines';
 
 export default function Dashboard({ navigate }) {
@@ -23,6 +25,9 @@ export default function Dashboard({ navigate }) {
   const { message } = App.useApp();
   const isPhone = useIsPhone();
   const todays = useTasksFor(today);
+  const [pickedDay, setPickedDay] = useState(null); // phones: day chosen in the week strip
+  const day = (isPhone && pickedDay) || today;
+  const dayTasks = useTasksFor(day);
   const [modal, setModal] = useState({ open: false, task: null });
   const { dailyGoal, scoreGoal, userName } = data.preferences;
 
@@ -101,21 +106,22 @@ export default function Dashboard({ navigate }) {
     </div>
   );
 
+  const openStats = isPhone ? { onClick: () => navigate('tracker'), role: 'button', tabIndex: 0 } : {};
   const stats = (
     <Row gutter={[12, 12]}>
       <Col xs={12} lg={6}>
-        <Card className="myday-stat">
+        <Card className="myday-stat" {...openStats}>
           <Statistic title="Completed today" value={completed} suffix={`/ ${todays.length}`} prefix={<CheckCircleOutlined />} />
         </Card>
       </Col>
       <Col xs={12} lg={6}>
-        <Card className="myday-stat">
+        <Card className="myday-stat" {...openStats}>
           <Statistic title="Daily goal" value={goalPct} suffix="%" prefix={<TrophyOutlined />} />
           <Progress percent={goalPct} showInfo={false} size="small" />
         </Card>
       </Col>
       <Col xs={12} lg={6}>
-        <Card className="myday-stat">
+        <Card className="myday-stat" {...openStats}>
           <Statistic
             title={`Streak (score ≥ ${scoreGoal})`}
             value={streak}
@@ -125,7 +131,7 @@ export default function Dashboard({ navigate }) {
         </Card>
       </Col>
       <Col xs={12} lg={6}>
-        <Card className="myday-stat">
+        <Card className="myday-stat" {...openStats}>
           <Statistic
             title="High priority left"
             value={todays.filter((t) => t.priority === 'high' && !t.completed).length}
@@ -138,7 +144,7 @@ export default function Dashboard({ navigate }) {
 
   const todaysTasks = (
     <Card
-      title="Today's tasks"
+      title={day === today ? "Today's tasks" : prettyDate(day)}
       extra={
         <Space size={8}>
           {!isPhone && <Tag color={label.color}>{label.text}</Tag>}
@@ -165,8 +171,8 @@ export default function Dashboard({ navigate }) {
         </Space>
       }
     >
-      <TaskTable tasks={todays} compact onEdit={(task) => setModal({ open: true, task })} />
-      {isPhone && (
+      <TaskTable tasks={dayTasks} compact onEdit={(task) => setModal({ open: true, task })} />
+      {isPhone && day === today && (
         <button type="button" className="myday-day-end" onClick={() => navigate('review')}>
           {hasReview ? <CheckCircleFilled className="myday-day-end-icon" /> : <MoonOutlined className="myday-day-end-icon" />}
           <span className="myday-day-end-text">
@@ -217,14 +223,18 @@ export default function Dashboard({ navigate }) {
         />
       )}
 
-      {/* On a phone the tasks come first; on a wide screen the figures fit above them. */}
+      {/* On a phone the quote and tasks come first; on a wide screen the figures fit above the tasks. */}
       {isPhone ? (
         <>
+          <PhoneQuote />
+          <WeekStrip
+            data={data}
+            today={today}
+            value={day}
+            onChange={(key) => setPickedDay(key === today ? null : key)}
+          />
           {todaysTasks}
           {stats}
-          <Card>
-            <HeroQuote />
-          </Card>
         </>
       ) : (
         <>
@@ -238,7 +248,7 @@ export default function Dashboard({ navigate }) {
       <TaskFormModal
         open={modal.open}
         task={modal.task}
-        defaultDate={today}
+        defaultDate={day}
         onCancel={() => setModal({ open: false, task: null })}
         onSubmit={submit}
       />

@@ -140,6 +140,12 @@ export function openSession(uid, { onMonths, onSettings, onStatus, onError }) {
       batch.set(settingsRef, settings);
       return quietly(commit(batch));
     },
+    /** A device that wants the morning quote; read by scripts/send-quotes.mjs. */
+    saveDevice(id, device) {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'users', uid, 'devices', id), device, { merge: true });
+      return commit(batch);
+    },
     async fetchMonths() {
       const snap = await getDocsFromServer(monthsRef);
       return Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));

@@ -50,6 +50,17 @@ kept as a backup.
 To test without touching real data, install the Firebase CLI, run
 `firebase emulators:start --project demo-myday`, and then `npm run dev:emulator`.
 
+### Morning quote notification (free)
+`.github/workflows/morning-quote.yml` sends the quote of the day to every device that turned on **Settings →
+Morning quote**. It needs two secrets under **GitHub → Settings → Secrets and variables → Actions**:
+
+- `FIREBASE_SERVICE_ACCOUNT`: the whole JSON file from **Firebase → Project settings → Service accounts →
+  Generate new private key**. It gives full access to the database, so never commit or share it.
+- `VAPID_PRIVATE_KEY`: the private half of the key in `src/cloud/push-key.js`.
+
+GitHub can start scheduled jobs late, so the quote arrives some time after the chosen hour. On iPhone it works
+only in the installed app (iOS 16.4 or later).
+
 ### Passcode lock (limitations)
 GitHub Pages has no server, so the lock runs entirely in the browser. MyDay never stores the passcode itself,
 only a salted PBKDF2-SHA256 hash under `myday:lock`. This hash is never included in exports. The lock keeps
@@ -81,6 +92,7 @@ changes.
 ├── scripts/
 │   ├── feeds.mjs                  # list of free RSS feeds per category (edit freely)
 │   ├── fetch-news.mjs             # RSS → public/news.json
+│   ├── send-quotes.mjs            # morning quote notifications
 │   ├── generate-icons.mjs         # draws the Home Screen icons
 │   ├── pwa-plugin.mjs             # builds the offline service worker
 │   └── sw-template.js

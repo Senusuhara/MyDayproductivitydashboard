@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ACCOUNT_CHOICE_KEY } from '../constants';
 import { isCloudConfigured } from '../cloud/config';
 import * as store from '../store/dataStore';
+import { disableMorningPush } from '../utils/morningPush';
 import { deviceDataFor, markDeviceDataMoved } from '../utils/storage';
 
 const AccountContext = createContext(null);
@@ -36,6 +37,7 @@ export function AccountProvider({ children }) {
   const [error, setError] = useState(null);
   const [deviceData, setDeviceData] = useState(null); // data on this device not yet in the account
   const userId = useRef(null);
+  const sessionRef = useRef(null);
 
   const wantsAccount = status !== 'off' && status !== 'local';
 
@@ -47,6 +49,7 @@ export function AccountProvider({ children }) {
     const closeSession = () => {
       session?.close();
       session = null;
+      sessionRef.current = null;
     };
 
     loadClient()
@@ -84,6 +87,7 @@ export function AccountProvider({ children }) {
               }
             },
           });
+          sessionRef.current = session;
           store.enterCloud(session);
         });
       })
@@ -128,6 +132,7 @@ export function AccountProvider({ children }) {
     const client = await loadClient();
     store.flush();
     if (!force && !(await client.everythingSent())) return false;
+    await disableMorningPush().catch(() => {}); // the next person here should not get it
     await client.signOutAndForget();
     return true;
   }, []);
@@ -152,6 +157,14 @@ export function AccountProvider({ children }) {
     return uploaded;
   }, [deviceData]);
 
+  const saveDevice = useCallback(async (id, device) => {
+    if (!sessionRef.current) throw new Error('Sign in first.');
+    const timeout = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('No connection. Please try again.')), UPLOAD_WAIT_MS);
+    });
+    await Promise.race([sessionRef.current.saveDevice(id, device), timeout]);
+  }, []);
+
   const skipDeviceData = useCallback(() => setDeviceData(null), []);
 
   const value = useMemo(
@@ -169,8 +182,9 @@ export function AccountProvider({ children }) {
       switchToAccount,
       addDeviceData,
       skipDeviceData,
+      saveDevice,
     }),
-    [status, email, sync, error, deviceData, run, signOut, continueWithoutAccount, switchToAccount, addDeviceData, skipDeviceData],
+    [status, email, sync, error, deviceData, run, signOut, continueWithoutAccount, switchToAccount, addDeviceData, skipDeviceData, saveDevice],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
