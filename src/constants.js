@@ -18,6 +18,7 @@ export const PRIORITIES = {
 export const CATEGORIES = ['Work', 'Study', 'Personal', 'Health', 'Errands', 'Other'];
 
 export const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
+export const MOOD_LABELS = ['Awful', 'Not great', 'Okay', 'Good', 'Great'];
 
 export const NEWS_CATEGORIES = [
   { key: 'world', label: 'World' },

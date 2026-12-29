@@ -1,7 +1,5 @@
 import { DATE_FORMAT, fromKey } from '../utils/date';
-import { scoreForDay } from '../utils/productivity';
-
-const toneOf = (score) => (score == null ? '' : score >= 70 ? ' is-good' : score >= 40 ? ' is-fair' : ' is-low');
+import { scoreForDay, scoreTone } from '../utils/productivity';
 
 /** Three days either side of today; tapping one shows that day's tasks. */
 export default function WeekStrip({ data, today, value, onChange }) {
@@ -23,7 +21,7 @@ export default function WeekStrip({ data, today, value, onChange }) {
           >
             <small>{key === today ? 'Today' : d.format('ddd')}</small>
             <b>{d.format('D')}</b>
-            <i className={`myday-week-dot${toneOf(score)}${planned && score == null ? ' is-planned' : ''}`} />
+            <i className={`myday-week-dot${scoreTone(score)}${planned && score == null ? ' is-planned' : ''}`} />
           </button>
         );
       })}

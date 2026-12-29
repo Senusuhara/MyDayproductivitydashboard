@@ -3,6 +3,7 @@ import { App, Button } from 'antd';
 import { HeartFilled, HeartOutlined, ReloadOutlined, ShareAltOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { quoteForDate, randomQuote } from '../data/quotes';
+import SavedQuotes from './SavedQuotes';
 import shareText from '../utils/share';
 
 /** Heart and share buttons for a quote, also used by the morning screen. */
@@ -48,6 +49,7 @@ export default function PhoneQuote() {
         <footer>— {quote.author}</footer>
       </div>
       <QuoteActions quote={quote}>
+        <SavedQuotes />
         <Button
           type="text"
           shape="circle"

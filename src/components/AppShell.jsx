@@ -1,9 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, App, Button, Grid, Layout, Menu, Space, Spin, Tooltip, Typography } from 'antd';
 import {
-  BarChartOutlined,
-  BookOutlined,
-  CalendarOutlined,
   CheckSquareOutlined,
   DashboardOutlined,
   LockOutlined,
@@ -12,7 +9,6 @@ import {
   ReadOutlined,
   SettingOutlined,
   SunOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { useAccount } from '../context/AccountContext';
@@ -27,29 +23,28 @@ import PhoneNav from './PhoneNav';
 import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
-import Tracker from '../pages/Tracker';
-import Review from '../pages/Review';
-import Quotes from '../pages/Quotes';
 import Settings from '../pages/Settings';
 
-// Heavier pages (charts / network) are loaded on demand.
 const News = lazy(() => import('../pages/News'));
-const Analytics = lazy(() => import('../pages/Analytics'));
 
 const { Sider, Header, Content, Footer } = Layout;
 
 const PAGES = {
   dashboard: { label: 'Dashboard', icon: <DashboardOutlined />, component: Dashboard },
   tasks: { label: 'Tasks', icon: <CheckSquareOutlined />, component: Tasks },
-  tracker: { label: 'Productivity', icon: <ThunderboltOutlined />, component: Tracker },
-  review: { label: 'Daily Review', icon: <CalendarOutlined />, component: Review },
   news: { label: 'News', icon: <ReadOutlined />, component: News },
-  analytics: { label: 'Analytics', icon: <BarChartOutlined />, component: Analytics },
-  quotes: { label: 'Quotes', icon: <BookOutlined />, component: Quotes },
   settings: { label: 'Settings', icon: <SettingOutlined />, component: Settings },
 };
 
 const PAGE_KEYS = Object.keys(PAGES);
+
+// Old bookmarks keep working.
+const MOVED = {
+  tracker: 'tasks/progress',
+  analytics: 'tasks/progress',
+  review: 'tasks/day-end',
+  quotes: 'dashboard',
+};
 
 export default function AppShell({ isDark }) {
   const { data, setPreferences } = useAppData();
@@ -59,11 +54,11 @@ export default function AppShell({ isDark }) {
   const screens = Grid.useBreakpoint();
   const isPhone = useIsPhone(); // bottom tabs
   const isMobile = !screens.lg; // slide-in menu
-  const [page, navigate] = useHashPage(PAGE_KEYS, 'dashboard');
+  const [page, view, navigate] = useHashPage(PAGE_KEYS, 'dashboard', MOVED);
   const [collapsed, setCollapsed] = useState(isMobile);
   const { notification } = App.useApp();
 
-  useReviewReminder(notification, () => navigate('review'));
+  useReviewReminder(notification, page === 'tasks' && view === 'day-end', () => navigate('tasks/day-end'));
 
   useEffect(() => setCollapsed(isMobile), [isMobile]);
 
@@ -169,10 +164,10 @@ export default function AppShell({ isDark }) {
           <Suspense fallback={<Spin size="large" style={{ display: 'block', margin: '80px auto' }} />}>
             {isPhone ? (
               <div key={page} className="myday-page">
-                <Page navigate={go} />
+                <Page view={view} navigate={go} />
               </div>
             ) : (
-              <Page navigate={go} />
+              <Page view={view} navigate={go} />
             )}
           </Suspense>
         </Content>

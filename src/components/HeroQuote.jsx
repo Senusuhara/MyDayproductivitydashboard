@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Space, Tooltip, Typography } from 'antd';
 import { HeartFilled, HeartOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
+import SavedQuotes from './SavedQuotes';
 import { quoteForDate, randomQuote } from '../data/quotes';
 
 /** Quote of the day inside the web banner. Phones use PhoneQuote. */
@@ -19,6 +20,7 @@ export default function HeroQuote() {
       <Space style={{ width: '100%', justifyContent: 'space-between' }}>
         <Typography.Text style={{ opacity: 0.85 }}>— {quote.author}</Typography.Text>
         <Space size={0}>
+          <SavedQuotes />
           <Tooltip title={isFav ? 'Remove from favourites' : 'Add to favourites'}>
             <Button
               type="text"

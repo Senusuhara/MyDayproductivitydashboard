@@ -1,7 +1,7 @@
 # MyDay
 
-A zero-cost personal productivity dashboard: plan your day, track productivity, write an end-of-day
-review, read daily news and see your analytics. Built with **React + Vite + Ant Design**. Data is kept in your
+A zero-cost personal productivity dashboard: plan your day, track productivity, answer three end-of-day
+questions, read daily news and see your analytics. Built with **React + Vite + Ant Design**. Data is kept in your
 own free **Firebase** account and synced between devices, or only in the browser (**localStorage**) if you prefer.
 No paid APIs, databases, hosting, or AI services.
 
@@ -9,13 +9,11 @@ No paid APIs, databases, hosting, or AI services.
 
 | Area | What it does |
 | --- | --- |
-| **Dashboard** | Greeting, live Asia/Colombo clock, productivity score gauge, daily goal, streak, today's tasks, quote of the day, review status, top headlines |
-| **Tasks** | Create / edit / delete / complete. Priority, category, date, estimate, notes. Tabs for Today, Upcoming, Overdue, Completed and All. Search, filter, bulk move to another date |
-| **Productivity tracker** | 7-day rings, a calendar with a score on each day, and per-day details |
-| **Daily review** | Mood, wins, challenges, lessons and tomorrow's focus. Review any past day. Full report history table |
-| **Quotes** | 60 curated quotes stored locally. A deterministic quote of the day, plus favourites |
+| **Dashboard** | Greeting, live Asia/Colombo clock, productivity score gauge, daily goal, streak, today's tasks, quote of the day with saved favourites, Day End status, top headlines |
+| **Tasks → My tasks** | Create / edit / delete / complete. Priority, category, date, estimate, notes. Tabs for Today, Upcoming, Overdue, Completed and All. Search, filter, bulk move to another date |
+| **Tasks → Day End** | Three questions, one at a time: mood, what went well, tomorrow's focus (which can become a task). Works for past days too |
+| **Tasks → Progress** | Score trend, planned vs done, weekday averages (Recharts), completion by priority or category, and a coloured calendar. Tap any day for its score, answers and tasks |
 | **News** | World, Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
-| **Analytics** | Score trend, planned vs completed, priority split, weekday averages and category table (Recharts) |
 | **Account and sync** | Optional email and password sign-in. Tasks, reports, favourites and settings sync between devices and work offline |
 | **Passcode lock** | Optional lock screen when the app opens in a new tab or session. Lock button in the header, auto-lock when idle, and a 30-second wait after 5 wrong tries |
 | **Installable app** | Add it to an iPhone, Android or desktop Home Screen. Opens full screen, works offline, and offers an update when a new version is published |
@@ -111,8 +109,8 @@ changes.
 │   ├── hooks/
 │   │   ├── useHashPage.js         # tiny hash router (works on GitHub Pages)
 │   │   └── useReviewReminder.js   # evening review notification
-│   ├── components/                # AppShell, TaskTable, TaskFormModal, QuoteCard, NewsList, ...
-│   ├── pages/                     # Dashboard, Tasks, Tracker, Review, News, Analytics, Quotes, Settings
+│   ├── components/                # AppShell, TaskTable, TaskManager, DayEnd, ProgressView, NewsList, ...
+│   ├── pages/                     # Dashboard, Tasks, News, Settings
 │   ├── data/quotes.js             # local curated quotes
 │   └── utils/                     # date (Day.js + timezone), storage, productivity, export/import
 ├── firestore.rules                # who can read and write the online data

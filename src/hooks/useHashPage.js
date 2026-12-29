@@ -1,26 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * Minimal hash-based navigation (#/tasks). Hash URLs work on GitHub Pages
- * without any server-side rewrite rules, and no router dependency is needed.
+ * Minimal hash-based navigation (#/tasks or #/tasks/progress). Hash URLs work on
+ * GitHub Pages without any server-side rewrite rules, and no router dependency is
+ * needed. `moved` maps addresses of removed pages to their new place.
+ * Returns [page, view, navigate].
  */
-export default function useHashPage(validPages, fallback) {
+export default function useHashPage(validPages, fallback, moved = {}) {
   const read = useCallback(() => {
-    const key = window.location.hash.replace(/^#\/?/, '');
-    return validPages.includes(key) ? key : fallback;
-  }, [validPages, fallback]);
+    const path = window.location.hash.replace(/^#\/?/, '');
+    const target = moved[path] || path;
+    return validPages.includes(target.split('/')[0]) ? target : fallback;
+  }, [validPages, fallback, moved]);
 
-  const [page, setPage] = useState(read);
+  const [path, setPath] = useState(read);
 
   useEffect(() => {
-    const onHash = () => setPage(read());
+    const onHash = () => setPath(read());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [read]);
 
-  const navigate = useCallback((key) => {
-    window.location.hash = `/${key}`;
+  const navigate = useCallback((target) => {
+    window.location.hash = `/${target}`;
   }, []);
 
-  return [page, navigate];
+  const [page, view] = path.split('/');
+  return [page, view, navigate];
 }
