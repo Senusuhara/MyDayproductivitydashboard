@@ -20,6 +20,7 @@ import { seriesForDays } from '../utils/productivity';
 import { lastNDays, fromKey } from '../utils/date';
 import { CATEGORIES, MOODS, PRIORITIES } from '../constants';
 import { CHART_COLORS } from '../theme';
+import useIsPhone from '../hooks/useIsPhone';
 
 const PRIORITY_COLORS = { high: CHART_COLORS.danger, medium: CHART_COLORS.warning, low: CHART_COLORS.success };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -28,6 +29,7 @@ export default function Analytics() {
   const { data } = useAppData();
   const { token } = theme.useToken();
   const [range, setRange] = useState(30);
+  const isPhone = useIsPhone();
 
   const series = useMemo(() => seriesForDays(data.tasks, data.reports, range), [data, range]);
   const days = useMemo(() => new Set(lastNDays(range)), [range]);
@@ -61,7 +63,7 @@ export default function Analytics() {
     contentStyle: { background: token.colorBgElevated, border: `1px solid ${token.colorBorder}`, borderRadius: 8 },
     labelStyle: { color: token.colorText },
   };
-  const tick = Math.max(0, Math.floor(range / 8) - 1);
+  const tick = Math.max(0, Math.ceil(range / (isPhone ? 4 : 8)) - 1);
 
   if (!data.tasks.length) {
     return (

@@ -3,13 +3,16 @@ import { DeleteOutlined, EditOutlined, FieldTimeOutlined } from '@ant-design/ico
 import { PRIORITIES } from '../constants';
 import { prettyDate } from '../utils/date';
 import { useAppData } from '../context/AppDataContext';
+import useIsPhone from '../hooks/useIsPhone';
+import TaskList from './TaskList';
 
 const priorityOrder = { high: 0, medium: 1, low: 2 };
 
-/** Ant Design table of tasks with complete / edit / delete actions. */
+/** Tasks with complete / edit / delete actions: a table, or a simpler list on phones. */
 export default function TaskTable({ tasks, onEdit, showDate = false, compact = false, rowSelection }) {
   const { toggleTask, deleteTask } = useAppData();
   const { message } = App.useApp();
+  const isPhone = useIsPhone();
 
   const sorted = [...tasks].sort(
     (a, b) =>
@@ -22,6 +25,25 @@ export default function TaskTable({ tasks, onEdit, showDate = false, compact = f
     toggleTask(task.id);
     if (!task.completed) message.success(`Nice! “${task.title}” completed`);
   };
+
+  const onDelete = (task) => {
+    deleteTask(task.id);
+    message.info('Task deleted');
+  };
+
+  if (isPhone) {
+    return (
+      <TaskList
+        tasks={sorted}
+        onToggle={onToggle}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        showDate={showDate}
+        compact={compact}
+        selection={rowSelection}
+      />
+    );
+  }
 
   const columns = [
     {
@@ -96,10 +118,7 @@ export default function TaskTable({ tasks, onEdit, showDate = false, compact = f
             title="Delete this task?"
             okText="Delete"
             okButtonProps={{ danger: true }}
-            onConfirm={() => {
-              deleteTask(t.id);
-              message.info('Task deleted');
-            }}
+            onConfirm={() => onDelete(t)}
           >
             <Tooltip title="Delete">
               <Button type="text" size="small" danger icon={<DeleteOutlined />} />

@@ -6,6 +6,7 @@ import dayjs, { DATE_FORMAT, prettyDate } from '../utils/date';
 import TaskTable from '../components/TaskTable';
 import TaskFormModal from '../components/TaskFormModal';
 import { MOODS } from '../constants';
+import useIsPhone from '../hooks/useIsPhone';
 
 const scoreColor = (s) => (s == null ? undefined : s >= 70 ? '#16a34a' : s >= 40 ? '#f59e0b' : '#ef4444');
 
@@ -13,6 +14,7 @@ export default function Tracker() {
   const { data, today, updateTask } = useAppData();
   const [selected, setSelected] = useState(today);
   const [editing, setEditing] = useState(null);
+  const isPhone = useIsPhone();
   const { scoreGoal } = data.preferences;
 
   const week = useMemo(() => seriesForDays(data.tasks, data.reports, 7), [data]);
@@ -66,12 +68,12 @@ export default function Tracker() {
       </Row>
 
       <Card title="Last 7 days">
-        <Row gutter={[12, 12]}>
+        <Row gutter={isPhone ? 4 : [12, 12]} wrap={!isPhone}>
           {week.map((d) => (
-            <Col key={d.date} xs={8} sm={6} md={3} style={{ textAlign: 'center', flex: '1 0 auto' }}>
+            <Col key={d.date} {...(isPhone ? { flex: '1 1 0' } : { sm: 6, md: 3 })} style={{ textAlign: 'center', ...(!isPhone && { flex: '1 0 auto' }) }}>
               <Progress
                 type="circle"
-                size={64}
+                size={isPhone ? 38 : 64}
                 percent={d.score ?? 0}
                 strokeColor={scoreColor(d.score)}
                 format={() => (d.score == null ? '—' : d.score)}

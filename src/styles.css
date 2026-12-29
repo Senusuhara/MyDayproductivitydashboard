@@ -67,14 +67,6 @@ body {
   background: rgba(22, 163, 74, 0.06);
 }
 
-@media (max-width: 576px) {
-  .myday-hero {
-    padding: 18px;
-  }
-  .ant-layout-content {
-    padding: 12px !important;
-  }
-}
 
 /* Stat cards in a row share the height of the tallest card */
 .myday-stat {
@@ -98,6 +90,22 @@ body {
 
 .myday-stat .ant-progress-line {
   margin: 6px 0 0;
+}
+
+.myday-hero .ant-btn-text {
+  color: #fff;
+}
+
+.myday-quote-loved {
+  color: #f43f5e;
+}
+
+.myday-hero .myday-quote-loved {
+  color: #fecdd3;
+}
+
+.myday-filters {
+  margin-bottom: 16px;
 }
 
 .myday-hero-quote {
@@ -171,4 +179,198 @@ body {
 
 .myday-day-end-text small {
   opacity: 0.7;
+}
+
+/* Phone layout. Keep the limit in step with hooks/useIsPhone.js */
+@media (max-width: 767px) {
+  .ant-layout-header {
+    height: 56px !important;
+    padding: 0 16px !important;
+    line-height: 56px !important;
+  }
+
+  .ant-layout-content {
+    padding: 12px 12px calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .ant-layout-content .ant-card-head {
+    min-height: 50px;
+    padding: 0 16px;
+  }
+
+  .ant-layout-content .ant-card:not(.myday-stat) > .ant-card-body {
+    padding: 14px 16px;
+  }
+
+  /* Keep messages above the tab bar */
+  .ant-notification-bottomRight {
+    margin-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  .myday-hero {
+    padding: 18px;
+  }
+
+  .myday-hero-phone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .myday-hero-quote {
+    padding: 0;
+    border: 0;
+  }
+
+  .myday-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .myday-filters > * > * {
+    width: 100% !important;
+  }
+
+  .myday-filters > :first-child,
+  .myday-filters > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+}
+
+.myday-tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid #e3eee5;
+  background: #fff;
+}
+
+[data-theme='dark'] .myday-tabbar {
+  border-color: #1d2b21;
+  background: #101a13;
+}
+
+.myday-tab,
+.myday-more-item,
+.myday-task-body {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.myday-tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0 7px;
+  color: #5b6b60;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.myday-tab .anticon {
+  font-size: 21px;
+}
+
+.myday-tab-active {
+  color: #15803d;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .myday-tab {
+  color: #9db0a3;
+}
+
+[data-theme='dark'] .myday-tab-active {
+  color: #4ade80;
+}
+
+.myday-more .ant-drawer-content {
+  border-radius: 16px 16px 0 0;
+}
+
+.myday-more-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 8px;
+  font-size: 16px;
+}
+
+.myday-more-icon {
+  font-size: 20px;
+  color: #16a34a;
+}
+
+.myday-tasklist .myday-task {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2px 0;
+}
+
+.myday-task-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 52px;
+  margin-left: -10px;
+}
+
+.myday-task-check .ant-checkbox-inner {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.myday-task-check .ant-checkbox-inner::after {
+  inset-inline-start: 30%;
+  width: 7px;
+  height: 12px;
+}
+
+.myday-task-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.myday-task-title {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.myday-task-meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.myday-task-finished .myday-task-title {
+  font-weight: 400;
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+/* Mood faces that are not picked: Ant Design's default is almost invisible for emoji */
+.ant-rate .ant-rate-star-zero .ant-rate-star-second {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='dark'] .ant-rate .ant-rate-star-zero .ant-rate-star-second {
+  color: rgba(255, 255, 255, 0.5);
 }

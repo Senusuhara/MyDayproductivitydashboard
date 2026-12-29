@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { App, Badge, Button, Card, DatePicker, Input, Select, Space, Tabs } from 'antd';
 import { PlusOutlined, SearchOutlined, SwapRightOutlined } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
-import { CATEGORIES } from '../constants';
+import { CATEGORIES, PRIORITIES } from '../constants';
+import useIsPhone from '../hooks/useIsPhone';
 import { DATE_FORMAT } from '../utils/date';
 import TaskTable from '../components/TaskTable';
 import TaskFormModal from '../components/TaskFormModal';
@@ -13,6 +14,9 @@ export default function Tasks() {
   const [tab, setTab] = useState('today');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState();
+  const [priority, setPriority] = useState();
+  const [selecting, setSelecting] = useState(false); // phones: tapping a task selects it
+  const isPhone = useIsPhone();
   const [selected, setSelected] = useState([]);
   const [modal, setModal] = useState({ open: false, task: null });
 
@@ -21,9 +25,10 @@ export default function Tasks() {
     return data.tasks.filter(
       (t) =>
         (!q || t.title.toLowerCase().includes(q) || t.notes?.toLowerCase().includes(q)) &&
-        (!category || t.category === category),
+        (!category || t.category === category) &&
+        (!isPhone || !priority || t.priority === priority), // the table has its own priority filter
     );
-  }, [data.tasks, query, category]);
+  }, [data.tasks, query, category, priority, isPhone]);
 
   const groups = {
     today: filtered.filter((t) => t.date === today),
@@ -40,7 +45,12 @@ export default function Tasks() {
     setModal({ open: false, task: null });
   };
 
-  const tabLabel = (text, n, color) => (
+  const stopSelecting = () => {
+    setSelected([]);
+    setSelecting(false);
+  };
+
+  const tabLabel = (text, n, color) => isPhone ? `${text} ${n}` : (
     <Space size={6}>
       {text}
       <Badge count={n} showZero color={color} overflowCount={999} />
@@ -52,20 +62,33 @@ export default function Tasks() {
       tasks={list}
       showDate={tab !== 'today'}
       onEdit={(task) => setModal({ open: true, task })}
-      rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
+      rowSelection={isPhone && !selecting ? undefined : { selectedRowKeys: selected, onChange: setSelected }}
     />
   );
 
   return (
     <Card
-      title="Task manager"
+      title={isPhone ? 'My tasks' : 'Task manager'}
       extra={
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setModal({ open: true, task: null })}>
-          New task
-        </Button>
+        <Space>
+          {isPhone && (
+            <Button type="text" onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+              {selecting ? 'Cancel' : 'Select'}
+            </Button>
+          )}
+          <Button
+            type="primary"
+            shape={isPhone ? 'circle' : 'default'}
+            icon={<PlusOutlined />}
+            aria-label="New task"
+            onClick={() => setModal({ open: true, task: null })}
+          >
+            {isPhone ? null : 'New task'}
+          </Button>
+        </Space>
       }
     >
-      <Space wrap style={{ marginBottom: 16 }}>
+      <Space wrap className="myday-filters">
         <Input
           allowClear
           prefix={<SearchOutlined />}
@@ -82,33 +105,45 @@ export default function Tasks() {
           style={{ width: 160 }}
           options={CATEGORIES.map((c) => ({ value: c, label: c }))}
         />
+        {isPhone && (
+          <Select
+            allowClear
+            placeholder="Priority"
+            value={priority}
+            onChange={setPriority}
+            options={Object.entries(PRIORITIES).map(([value, p]) => ({ value, label: p.label }))}
+          />
+        )}
+        {selecting && selected.length === 0 && 'Tap the tasks you want to move.'}
         {selected.length > 0 && (
           <Space>
             <DatePicker
               placeholder={`Move ${selected.length} to…`}
               suffixIcon={<SwapRightOutlined />}
+              inputReadOnly={isPhone}
               onChange={(d) => {
                 if (!d) return;
                 moveTasks(selected, d.format(DATE_FORMAT));
                 message.success(`Moved ${selected.length} task(s)`);
-                setSelected([]);
+                stopSelecting();
               }}
             />
-            <Button onClick={() => setSelected([])}>Clear selection</Button>
+            <Button onClick={() => setSelected([])}>{isPhone ? 'Clear' : 'Clear selection'}</Button>
           </Space>
         )}
       </Space>
       <Tabs
         activeKey={tab}
+        tabBarGutter={isPhone ? 11 : undefined}
         onChange={(k) => {
           setTab(k);
-          setSelected([]);
+          stopSelecting();
         }}
         items={[
           { key: 'today', label: tabLabel('Today', groups.today.length, '#16a34a'), children: table(groups.today) },
           { key: 'upcoming', label: tabLabel('Upcoming', groups.upcoming.length, '#0d9488'), children: table(groups.upcoming) },
           { key: 'overdue', label: tabLabel('Overdue', groups.overdue.length, '#ef4444'), children: table(groups.overdue) },
-          { key: 'completed', label: tabLabel('Completed', groups.completed.length, '#65a30d'), children: table(groups.completed) },
+          { key: 'completed', label: tabLabel(isPhone ? 'Done' : 'Completed', groups.completed.length, '#65a30d'), children: table(groups.completed) },
           { key: 'all', label: tabLabel('All', groups.all.length, '#64748b'), children: table(groups.all) },
         ]}
       />

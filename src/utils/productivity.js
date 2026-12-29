@@ -51,6 +51,18 @@ export const scoreLabel = (score) => {
   return { text: 'Needs focus', color: 'red' };
 };
 
+/**
+ * Banner colour for a score, using the same limits as scoreLabel. Every shade is
+ * dark enough for white text. No tasks yet keeps the normal green.
+ */
+export const scoreGradient = (score) => {
+  if (score == null) return 'var(--myday-gradient)';
+  if (score >= 90) return 'linear-gradient(135deg, #14532d 0%, #15803d 55%, #0f766e 100%)';
+  if (score >= 70) return 'var(--myday-gradient)';
+  if (score >= 40) return 'linear-gradient(135deg, #92400e 0%, #b45309 55%, #a16207 100%)';
+  return 'linear-gradient(135deg, #991b1b 0%, #b91c1c 55%, #c2410c 100%)';
+};
+
 /** Consecutive days (ending today, or yesterday if today is not yet met) reaching `goal`. */
 export const computeStreak = (tasks, reports, goal) => {
   let streak = 0;

@@ -20,7 +20,9 @@ import { useLock } from '../context/LockContext';
 import { getSaveFailed, subscribe } from '../store/dataStore';
 import useHashPage from '../hooks/useHashPage';
 import useReviewReminder from '../hooks/useReviewReminder';
+import useIsPhone from '../hooks/useIsPhone';
 import LiveClock from './LiveClock';
+import PhoneNav from './PhoneNav';
 import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
@@ -54,7 +56,8 @@ export default function AppShell({ isDark }) {
   const { status: accountStatus } = useAccount();
   const saveFailed = useSyncExternalStore(subscribe, getSaveFailed);
   const screens = Grid.useBreakpoint();
-  const isMobile = !screens.lg;
+  const isPhone = useIsPhone(); // bottom tabs
+  const isMobile = !screens.lg; // slide-in menu
   const [page, navigate] = useHashPage(PAGE_KEYS, 'dashboard');
   const [collapsed, setCollapsed] = useState(isMobile);
   const { notification } = App.useApp();
@@ -73,7 +76,7 @@ export default function AppShell({ isDark }) {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider
+      {!isPhone && <Sider
         width={232}
         collapsible
         collapsed={collapsed}
@@ -100,8 +103,8 @@ export default function AppShell({ isDark }) {
           style={{ borderInlineEnd: 0, padding: '0 8px' }}
           items={Object.entries(PAGES).map(([key, p]) => ({ key, icon: p.icon, label: p.label }))}
         />
-      </Sider>
-      {isMobile && !collapsed && (
+      </Sider>}
+      {!isPhone && isMobile && !collapsed && (
         <div
           onClick={() => setCollapsed(true)}
           style={{ position: 'fixed', inset: 0, zIndex: 99, background: 'rgba(0,0,0,.35)' }}
@@ -120,14 +123,18 @@ export default function AppShell({ isDark }) {
           }}
         >
           <Space>
-            <Button
-              type="text"
-              aria-label="Toggle menu"
-              icon={<MenuOutlined />}
-              onClick={() => setCollapsed((c) => !c)}
-            />
+            {isPhone ? (
+              <img src="./favicon.svg" alt="" className="myday-brand-logo" style={{ display: 'block' }} />
+            ) : (
+              <Button
+                type="text"
+                aria-label="Toggle menu"
+                icon={<MenuOutlined />}
+                onClick={() => setCollapsed((c) => !c)}
+              />
+            )}
             <Typography.Title level={4} style={{ margin: 0 }}>
-              {PAGES[page].label}
+              {isPhone && page === 'dashboard' ? 'MyDay' : PAGES[page].label}
             </Typography.Title>
           </Space>
           <Space size="middle">
@@ -162,11 +169,12 @@ export default function AppShell({ isDark }) {
             <Page navigate={go} />
           </Suspense>
         </Content>
-        <Footer style={{ textAlign: 'center', fontSize: 12, opacity: 0.7 }}>
+        {!isPhone && <Footer style={{ textAlign: 'center', fontSize: 12, opacity: 0.7 }}>
           MyDay · {accountStatus === 'ready' ? 'Synced to your account' : 'Data stays in this browser'} · {data.tasks.length} tasks ·{' '}
           {Object.keys(data.reports).length} daily reports
-        </Footer>
+        </Footer>}
       </Layout>
+      {isPhone && <PhoneNav pages={PAGES} page={page} onNavigate={go} />}
     </Layout>
   );
 }

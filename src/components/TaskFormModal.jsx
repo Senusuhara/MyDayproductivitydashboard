@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Col, DatePicker, Form, Input, InputNumber, Modal, Row, Select } from 'antd';
 import { CATEGORIES, PRIORITIES } from '../constants';
+import useIsPhone from '../hooks/useIsPhone';
 import dayjs, { DATE_FORMAT, todayKey } from '../utils/date';
 
 /**
@@ -10,6 +11,7 @@ import dayjs, { DATE_FORMAT, todayKey } from '../utils/date';
 export default function TaskFormModal({ open, task, defaultDate, onCancel, onSubmit }) {
   const [form] = Form.useForm();
   const titleRef = useRef(null);
+  const isPhone = useIsPhone();
 
   useEffect(() => {
     if (!open) return;
@@ -50,25 +52,25 @@ export default function TaskFormModal({ open, task, defaultDate, onCancel, onSub
           <Input ref={titleRef} placeholder="e.g. Finish the project proposal" maxLength={200} />
         </Form.Item>
         <Row gutter={12}>
-          <Col xs={24} sm={12}>
+          <Col span={12}>
             <Form.Item name="priority" label="Priority" rules={[{ required: true }]}>
               <Select
                 options={Object.entries(PRIORITIES).map(([value, p]) => ({ value, label: p.label }))}
               />
             </Form.Item>
           </Col>
-          <Col xs={24} sm={12}>
+          <Col span={12}>
             <Form.Item name="category" label="Category">
               <Select options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
             </Form.Item>
           </Col>
-          <Col xs={24} sm={12}>
+          <Col span={12}>
             <Form.Item name="date" label="Date" rules={[{ required: true }]}>
-              <DatePicker style={{ width: '100%' }} allowClear={false} />
+              <DatePicker style={{ width: '100%' }} allowClear={false} inputReadOnly={isPhone} />
             </Form.Item>
           </Col>
-          <Col xs={24} sm={12}>
-            <Form.Item name="estimateMins" label="Estimate (minutes)">
+          <Col span={12}>
+            <Form.Item name="estimateMins" label={isPhone ? 'Minutes' : 'Estimate (minutes)'}>
               <InputNumber min={5} max={960} step={5} style={{ width: '100%' }} placeholder="30" />
             </Form.Item>
           </Col>
