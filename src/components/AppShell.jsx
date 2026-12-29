@@ -9,6 +9,7 @@ import {
   ReadOutlined,
   SettingOutlined,
   SunOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 import { useAppData } from '../context/AppDataContext';
 import { useAccount } from '../context/AccountContext';
@@ -25,6 +26,7 @@ import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
 import Settings from '../pages/Settings';
 
+const Money = lazy(() => import('../pages/Money'));
 const News = lazy(() => import('../pages/News'));
 
 const { Sider, Header, Content, Footer } = Layout;
@@ -32,6 +34,7 @@ const { Sider, Header, Content, Footer } = Layout;
 const PAGES = {
   dashboard: { label: 'Dashboard', icon: <DashboardOutlined />, component: Dashboard },
   tasks: { label: 'Tasks', icon: <CheckSquareOutlined />, component: Tasks },
+  money: { label: 'Money', icon: <WalletOutlined />, component: Money },
   news: { label: 'News', icon: <ReadOutlined />, component: News },
   settings: { label: 'Settings', icon: <SettingOutlined />, component: Settings },
 };

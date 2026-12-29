@@ -13,6 +13,7 @@ No paid APIs, databases, hosting, or AI services.
 | **Tasks → My tasks** | Create / edit / delete / complete. Priority, category, date, estimate, notes. Tabs for Today, Upcoming, Overdue, Completed and All. Search, filter, bulk move to another date |
 | **Tasks → Day End** | Three questions, one at a time: mood, what went well, tomorrow's focus (which can become a task). Works for past days too |
 | **Tasks → Progress** | Score trend, planned vs done, weekday averages (Recharts), completion by priority or category, and a coloured calendar. Tap any day for its score, answers and tasks |
+| **Money** | Income, expenses and house savings of two people who share one account. Quick add, your own categories, spending pie chart, Our Dream House goal, and a monthly report with comparisons, necessary / optional / unnecessary marks and saving ideas |
 | **News** | World, Technology, Emerging Tech, Science, Hollywood and Bollywood from free public RSS feeds. Refreshes periodically and is cached offline |
 | **Account and sync** | Optional email and password sign-in. Tasks, reports, favourites and settings sync between devices and work offline |
 | **Passcode lock** | Optional lock screen when the app opens in a new tab or session. Lock button in the header, auto-lock when idle, and a 30-second wait after 5 wrong tries |
@@ -47,6 +48,13 @@ kept as a backup.
 
 To test without touching real data, install the Firebase CLI, run
 `firebase emulators:start --project demo-myday`, and then `npm run dev:emulator`.
+
+### Money for two
+Both people sign in with the same account. The first time, **Money** asks for the two names, and then who uses this
+device; each transaction gets that person's name, and it can be switched in the form. The data is in
+`users/{uid}/money/{YYYY-MM}` and `users/{uid}/settings/money`, so the account rules already cover it. House savings
+are their own transaction type: they lower the remaining balance but are never counted as an expense. Removing a
+category only hides it; old transactions keep it. The calculations are in `src/utils/finance.js`.
 
 ### Morning quote notification (free)
 `.github/workflows/morning-quote.yml` sends the quote of the day to every device that turned on **Settings →
@@ -110,7 +118,7 @@ changes.
 │   │   ├── useHashPage.js         # tiny hash router (works on GitHub Pages)
 │   │   └── useReviewReminder.js   # evening review notification
 │   ├── components/                # AppShell, TaskTable, TaskManager, DayEnd, ProgressView, NewsList, ...
-│   ├── pages/                     # Dashboard, Tasks, News, Settings
+│   ├── pages/                     # Dashboard, Tasks, Money, News, Settings
 │   ├── data/quotes.js             # local curated quotes
 │   └── utils/                     # date (Day.js + timezone), storage, productivity, export/import
 ├── firestore.rules                # who can read and write the online data

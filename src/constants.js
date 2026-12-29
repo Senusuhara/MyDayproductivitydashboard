@@ -6,6 +6,7 @@ export const NEWS_CACHE_KEY = 'myday:newsCache';
 export const LOCK_KEY = 'myday:lock'; // kept apart from user data so it is never exported
 export const UNLOCKED_SESSION_KEY = 'myday:unlocked';
 export const ACCOUNT_CHOICE_KEY = 'myday:accountChoice'; // 'local' = use without an account
+export const MONEY_PERSON_KEY = 'myday:moneyPerson'; // which of the two people uses this device
 export const DATA_MOVED_KEY = 'myday:dataMovedTo'; // account that already has this device's data
 export const SCHEMA_VERSION = 1;
 
