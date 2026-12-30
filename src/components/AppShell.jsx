@@ -20,6 +20,7 @@ import useReviewReminder from '../hooks/useReviewReminder';
 import useIsPhone from '../hooks/useIsPhone';
 import LiveClock from './LiveClock';
 import MorningQuote from './MorningQuote';
+import MovedNotice from './MovedNotice';
 import PhoneNav from './PhoneNav';
 import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
@@ -155,6 +156,7 @@ export default function AppShell({ isDark }) {
           </Space>
         </Header>
         <Content style={{ padding: 24, maxWidth: 1400, width: '100%', margin: '0 auto' }}>
+          <MovedNotice />
           {saveFailed && (
             <Alert
               type="error"

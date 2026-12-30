@@ -1,9 +1,9 @@
-name: Build, fetch news & deploy to GitHub Pages
+name: Build, fetch news & publish
 
 on:
   push:
     branches: [main]
-  # Refresh the news every 3 hours (times are UTC). Free for public repositories.
+  # Refresh the news every 3 hours (times are UTC). Fits in the free minutes of a private repository.
   schedule:
     - cron: '15 */3 * * *'
   workflow_dispatch:
@@ -14,12 +14,18 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: publish
   cancel-in-progress: true
 
+env:
+  NEW_ADDRESS: https://mydayplan-f6393.web.app/
+
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      old_address: ${{ steps.repo.outputs.public }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,12 +43,42 @@ jobs:
 
       - run: npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publish to Firebase Hosting
+        id: hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::warning::Not published to Firebase Hosting: add the FIREBASE_SERVICE_ACCOUNT secret (see README)."
+            exit 0
+          fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools@14.27.0 deploy --only hosting --project mydayplan-f6393 --non-interactive
+          echo "done=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub Pages is free for public repositories only, so it is skipped once this one is private.
+      - name: Is the old address still available?
+        id: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "public=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private | not')" >> "$GITHUB_OUTPUT"
+
+      # The old address says that MyDay moved, but only when the new one is really there.
+      - if: steps.repo.outputs.public == 'true' && steps.hosting.outputs.done == 'true'
+        run: npm run build
+        env:
+          VITE_NEW_ADDRESS: ${{ env.NEW_ADDRESS }}
+
+      - if: steps.repo.outputs.public == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
-  deploy:
-    needs: build
+  old-address:
+    needs: publish
+    if: needs.publish.outputs.old_address == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

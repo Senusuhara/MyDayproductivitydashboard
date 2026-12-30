@@ -68,7 +68,7 @@ GitHub can start scheduled jobs late, so the quote arrives some time after the c
 only in the installed app (iOS 16.4 or later).
 
 ### Passcode lock (limitations)
-GitHub Pages has no server, so the lock runs entirely in the browser. MyDay never stores the passcode itself,
+The site has no server of its own, so the lock runs entirely in the browser. MyDay never stores the passcode itself,
 only a salted PBKDF2-SHA256 hash under `myday:lock`. This hash is never included in exports. The lock keeps
 other people using the device out of the app, but it does **not** encrypt your data. Someone with the browser's
 developer tools can still read the data stored in it. A forgotten passcode cannot be recovered. The only way back in is
@@ -89,7 +89,7 @@ changes.
 
 ```
 .
-├── .github/workflows/deploy.yml   # Free CI: fetch news → build → deploy to GitHub Pages (every 3 h)
+├── .github/workflows/deploy.yml   # Free CI: fetch news → build → publish (every 3 h)
 ├── public/
 │   ├── favicon.svg
 │   ├── manifest.webmanifest       # app name, colours and icons for installing
@@ -115,7 +115,7 @@ changes.
 │   │   ├── AccountContext.jsx     # sign-in and sync state
 │   │   └── NewsContext.jsx        # fetch / refresh / cache news
 │   ├── hooks/
-│   │   ├── useHashPage.js         # tiny hash router (works on GitHub Pages)
+│   │   ├── useHashPage.js         # tiny hash router (no server rules needed)
 │   │   └── useReviewReminder.js   # evening review notification
 │   ├── components/                # AppShell, TaskTable, TaskManager, DayEnd, ProgressView, NewsList, ...
 │   ├── pages/                     # Dashboard, Tasks, Money, News, Settings
@@ -167,25 +167,18 @@ npm run preview
 > If your npm points to a private registry you cannot reach, use the public one:
 > `npm install --registry https://registry.npmjs.org`
 
-## Deploy free on GitHub Pages
+## Publish free on Firebase Hosting
 
-1. Create a **public** repository on GitHub (Actions minutes are free and unlimited for public repos).
-2. Push this project to the `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "MyDay"
-   git branch -M main
-   git remote add origin https://github.com/<your-user>/<your-repo>.git
-   git push -u origin main
-   ```
-3. On GitHub, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-4. The workflow in `.github/workflows/deploy.yml` runs on every push. It fetches the news, builds the app and
-   deploys it. Your site will be at `https://<your-user>.github.io/<your-repo>/`.
-5. The workflow also runs **every 3 hours** to refresh the news, and you can start it from the **Actions** tab.
+The site is at <https://mydayplan-f6393.web.app>, in the same free Firebase project as the data. The repository can
+be private.
 
-`vite.config.js` uses `base: './'` and the app uses hash URLs (`#/tasks`), so it works under any repo name
-without extra configuration.
+1. Add the `FIREBASE_SERVICE_ACCOUNT` secret (see *Morning quote notification*).
+2. `.github/workflows/deploy.yml` runs on every push to `main`. It fetches the news, builds the app and publishes it.
+3. It also runs **every 3 hours** to refresh the news, and you can start it from the **Actions** tab. Together with the
+   morning quote this stays below the 2,000 free minutes a month of a private repository.
+
+While the repository is public, the old GitHub Pages address is published too and shows that MyDay has moved. GitHub
+Pages needs a public repository on the free plan, so that step is skipped once it is private.
 
 ## About the news (limitations)
 
@@ -203,4 +196,4 @@ without extra configuration.
 ## Tech (all free and open source)
 
 React 18 · Vite · Ant Design 5 · @ant-design/icons · Recharts · Day.js (timezone `Asia/Colombo`) ·
-Firebase (free Spark plan) · fast-xml-parser (build-time only) · GitHub Pages · GitHub Actions
+Firebase (free Spark plan) · fast-xml-parser (build-time only) · Firebase Hosting · GitHub Actions

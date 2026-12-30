@@ -14,7 +14,7 @@ import * as webpush from 'web-push';
 import { VAPID_PUBLIC_KEY } from '../src/cloud/push-key.js';
 import { quoteForDate } from '../src/data/quotes.js';
 
-const SITE = 'https://senusuhara.github.io/MyDayproductivitydashboard/';
+const SITE = 'https://mydayplan-f6393.web.app/';
 const LAST_HOUR = 12; // a morning quote is pointless after noon
 // Any signed-in user can write their own device entry, so only real push services are contacted.
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
