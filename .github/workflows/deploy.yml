@@ -40,6 +40,9 @@ jobs:
       - name: Fetch news
         run: npm run fetch-news
         continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # optional, for the summaries
 
       - run: npm run build
 

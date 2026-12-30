@@ -63,6 +63,30 @@ body {
 }
 
 
+.myday-story {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  grid-template-rows: auto auto 1fr;
+  gap: 6px 28px;
+  padding: 22px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.myday-story.has-no-image { grid-template-columns: 1fr; }
+.myday-story > * { grid-column: 1; }
+.myday-story h3 { margin: 0; font-size: 19px; line-height: 1.35; }
+.myday-story p { max-width: 70ch; margin: 8px 0 4px; font-size: 15px; line-height: 1.65; }
+.myday-story > a { justify-self: start; font-weight: 600; }
+.myday-story > img {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.1); /* while it loads */
+  object-fit: cover;
+}
+
 /* Stat cards in a row share the height of the tallest card */
 .myday-stat {
   height: 100%;
@@ -758,16 +782,14 @@ body {
 .myday-month b { min-width: 124px; font-size: 15px; text-align: center; }
 
 .myday-balance,
-.myday-dream,
-.myday-house-card {
+.myday-dream {
   border-radius: 18px;
   background: linear-gradient(135deg, #dcfce7, #f0fdf4 60%, #ecfccb);
   color: #14532d;
 }
 
 [data-theme='dark'] .myday-balance,
-[data-theme='dark'] .myday-dream,
-[data-theme='dark'] .myday-house-card {
+[data-theme='dark'] .myday-dream {
   background: linear-gradient(135deg, #12331f, #101a13 60%, #263312);
   color: #dcfce7;
 }
@@ -780,7 +802,6 @@ body {
 .myday-balance-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
 
 .myday-balance-parts button,
-.myday-house-card,
 .myday-entry,
 .myday-look button,
 .myday-chips button {
@@ -805,19 +826,18 @@ body {
 .myday-balance-parts b { display: block; }
 .myday-balance-parts b { overflow-wrap: anywhere; line-height: 1.3; }
 
-.myday-house-card {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  padding: 14px 20px;
-  transition: transform 0.15s;
-}
-
-.myday-house-card:active { transform: scale(0.985); }
-.myday-house-card .myday-house { flex: 0 0 96px; }
-.myday-house-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.myday-house-card-text b { font-size: 20px; }
+.myday-house-goal { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.myday-house-ring { position: relative; flex: none; width: 200px; }
+.myday-house-ring > svg { display: block; width: 100%; }
+.myday-house-ring circle { fill: none; stroke-width: 20; }
+.myday-house-ring .is-track { stroke: rgba(22, 163, 74, 0.12); }
+.myday-house-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.myday-house-ring .myday-house { width: 42%; }
+.myday-house-ring b { font-size: 24px; line-height: 1.2; }
+.myday-house-goal ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+.myday-house-goal li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.myday-house-goal li i { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+.myday-house-goal li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .myday-house { display: block; width: 100%; }
 .myday-house-empty { fill: #fff; }
@@ -878,6 +898,11 @@ body {
   font-weight: 600;
   opacity: 0.7;
 }
+
+.myday-contributors .ant-collapse-header { align-items: center !important; padding: 8px 6px !important; }
+.myday-contributors .ant-collapse-content-box { padding: 0 0 10px 14px !important; }
+.myday-contributors .ant-collapse-content .myday-entry-icon { flex-basis: 34px; height: 34px; font-size: 17px; line-height: 34px; }
+.myday-contributor { display: flex; align-items: center; gap: 12px; }
 
 .myday-money-filters { display: flex; gap: 8px; }
 .myday-money-filters .ant-select { flex: 0 0 130px; }
@@ -1091,10 +1116,17 @@ body {
   .myday-balance-parts { gap: 6px; }
   .myday-balance-parts button { padding: 8px; }
   .myday-balance-parts b { font-size: 13px; }
+  .myday-story { display: flex; flex-direction: column; gap: 10px; padding: 18px 0; }
+  .myday-story h3 { font-size: 18px; }
+  .myday-story p { margin: 6px 0 0; }
+  .myday-house-goal { flex-direction: row; gap: 16px; }
+  .myday-house-ring { width: 138px; }
+  .myday-house-ring b { font-size: 18px; }
+  .myday-house-goal ul { flex: 1; width: auto; min-width: 0; }
+  .myday-house-goal li { gap: 8px; }
   .myday-dream { flex-direction: column; gap: 10px; padding: 18px; text-align: center; }
   .myday-dream .myday-house { flex: none; width: 190px; }
   .myday-dream-text { width: 100%; }
-  .myday-house-card { gap: 14px; padding: 12px 16px; }
   .myday-money .myday-stat .ant-statistic-content { font-size: 17px; }
   .myday-report-stat b { font-size: 16px; }
 }

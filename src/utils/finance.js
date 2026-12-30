@@ -25,7 +25,10 @@ const INCOME_CATEGORIES = {
   'Business Income': { icon: '🏪' },
   'Other Income': { icon: '💰' },
 };
-export const SAVING_CATEGORY = 'House savings';
+/** Where the money for the house is kept, e.g. a bank account. The couple adds their own. */
+const SAVING_CATEGORIES = {
+  'House savings': { icon: '🏡' },
+};
 
 export const NEEDS = {
   necessary: { label: 'Necessary', color: '#16a34a' },
@@ -36,7 +39,7 @@ export const NEEDS = {
 export const MAX_AMOUNT = 1_000_000_000;
 
 /**
- * The starting categories with the couple's own changes: { expense, income }, each
+ * The starting categories with the couple's own changes: { expense, income, saving }, each
  * { [name]: { icon, need, removed } }. Removed ones are kept, so old entries still have their icon.
  */
 export function mergeCategories(changes) {
@@ -50,6 +53,7 @@ export function mergeCategories(changes) {
   return {
     expense: merge(EXPENSE_CATEGORIES, changes?.expense),
     income: merge(INCOME_CATEGORIES, changes?.income),
+    saving: merge(SAVING_CATEGORIES, changes?.saving),
   };
 }
 
@@ -65,7 +69,7 @@ export function checkCategoryName(name, categories, type) {
 }
 
 export const iconFor = (entry, categories) =>
-  entry.type === 'saving' ? '🏡' : categories[entry.type]?.[entry.category]?.icon || '📦';
+  categories[entry.type]?.[entry.category]?.icon || (entry.type === 'saving' ? '🏡' : '📦');
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const NUMBER_CENTS = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -101,13 +105,33 @@ export function readEntries(months) {
 export const inMonth = (entries, month) => entries.filter((e) => e.date.startsWith(month));
 export const previousMonth = (month) => fromKey(`${month}-01`).subtract(1, 'month').format('YYYY-MM');
 
+/**
+ * Savings from before MyDay (`earlier`) belong to the house but to no month: they did not
+ * come out of that month's income, so they must not lower its balance.
+ */
+export const isMonthlySaving = (e) => e.type === 'saving' && !e.earlier;
+
 /** House savings are neither an expense nor income, but they do leave the wallet. */
 export function totalsOf(entries) {
-  const of = (type) => sumOf(entries.filter((e) => e.type === type));
-  const income = of('income');
-  const expenses = of('expense');
-  const savings = of('saving');
+  const income = sumOf(entries.filter((e) => e.type === 'income'));
+  const expenses = sumOf(entries.filter((e) => e.type === 'expense'));
+  const savings = sumOf(entries.filter(isMonthlySaving));
   return { income, expenses, savings, balance: minus(income, expenses, savings) };
+}
+
+/** [{ person, total, entries, categories: [{ category, total, entries }] }] of the house savings, largest first. */
+export function savingsByPerson(entries) {
+  const groupBy = (list, key) =>
+    [...new Set(list.map((e) => e[key]))]
+      .map((value) => {
+        const own = list.filter((e) => e[key] === value);
+        return { [key]: value, total: sumOf(own), entries: own };
+      })
+      .sort((a, b) => b.total - a.total);
+  return groupBy(entries.filter((e) => e.type === 'saving'), 'person').map((p) => ({
+    ...p,
+    categories: groupBy(p.entries, 'category'),
+  }));
 }
 
 /** [{ category, total, share }], largest first. `share` is a whole percentage of all expenses. */
@@ -147,7 +171,7 @@ export function houseProgress(house, entries, today) {
   const contributions = entries.filter((e) => e.type === 'saving');
   const saved = (cents(alreadySaved) + cents(sumOf(contributions))) / 100;
   const remaining = Math.max(0, minus(cost, saved));
-  const savedThisMonth = sumOf(inMonth(contributions, today.slice(0, 7)));
+  const savedThisMonth = sumOf(inMonth(contributions, today.slice(0, 7)).filter(isMonthlySaving));
   const isDone = cost > 0 && remaining === 0;
   // Rounded down, so it never says 100% before the goal is really reached.
   const percent = cost > 0 ? Math.min(100, Math.floor((saved / cost) * 1000) / 10) : 0;
@@ -179,6 +203,26 @@ export function houseProgress(house, entries, today) {
     neededPerMonth,
     finishMonth,
   };
+}
+
+/**
+ * How much of the house each amount pays for, in percent. The shares add up to exactly
+ * `goal.percent`: what rounding leaves over goes to those who lost the most by it.
+ */
+export function houseShares(amounts, goal) {
+  const whole = Math.max(goal.cost, goal.saved);
+  if (!whole) return amounts.map(() => 0);
+  const exact = amounts.map((amount) => (amount / whole) * 1000);
+  const shares = exact.map(Math.floor);
+  const left = Math.round(goal.percent * 10) - shares.reduce((total, n) => total + n, 0);
+  exact
+    .map((n, i) => ({ i, lost: n - shares[i] }))
+    .sort((x, y) => y.lost - x.lost)
+    .slice(0, Math.max(0, left))
+    .forEach(({ i }) => {
+      shares[i] += 1;
+    });
+  return shares.map((n) => n / 10);
 }
 
 /** An entry that looks like the same thing recorded twice, e.g. by both people. */

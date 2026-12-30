@@ -5,8 +5,9 @@ import { useAppData } from '../../context/AppDataContext';
 import { useMoney } from '../../context/MoneyContext';
 import useIsPhone from '../../hooks/useIsPhone';
 import { prettyDate } from '../../utils/date';
-import { formatLKR, inMonth, sumOf } from '../../utils/finance';
+import { formatLKR, inMonth, isMonthlySaving, sumOf } from '../../utils/finance';
 import EntryRow from './EntryRow';
+import HouseTotals from './HouseTotals';
 import MonthPicker from './MonthPicker';
 
 const FILTERS = [
@@ -16,8 +17,8 @@ const FILTERS = [
   { value: 'saving', label: 'House' },
 ];
 
-/** Every transaction of a month, grouped by day. */
-export default function Transactions({ month, onMonthChange, onAdd, onEdit, onDelete }) {
+/** Income and expenses of a month by day, and the house savings as one total per person. */
+export default function Transactions({ month, onMonthChange, onAdd, onEdit, onDelete, onShow }) {
   const { today } = useAppData();
   const { entries, people, personOf } = useMoney();
   const isPhone = useIsPhone();
@@ -28,11 +29,13 @@ export default function Transactions({ month, onMonthChange, onAdd, onEdit, onDe
   const q = query.trim().toLowerCase();
   const list = inMonth(entries, month).filter(
     (e) =>
+      !e.earlier && // those are in the House tab only
       (filter === 'all' || e.type === filter) &&
       (!person || e.person === person) &&
       (!q || `${e.category} ${e.note} ${personOf(e.person).name}`.toLowerCase().includes(q)),
   );
-  const days = [...new Set(list.map((e) => e.date))];
+  const daily = list.filter((e) => e.type !== 'saving');
+  const days = [...new Set(daily.map((e) => e.date))];
 
   return (
     <Card
@@ -58,8 +61,9 @@ export default function Transactions({ month, onMonthChange, onAdd, onEdit, onDe
           />
         </div>
       </Space>
+      <HouseTotals entries={list.filter(isMonthlySaving)} title="House savings this month" onOpen={() => onShow('house')} />
       {days.map((day) => {
-        const items = list.filter((e) => e.date === day);
+        const items = daily.filter((e) => e.date === day);
         const spent = sumOf(items.filter((e) => e.type === 'expense'));
         return (
           <section key={day}>
@@ -73,7 +77,7 @@ export default function Transactions({ month, onMonthChange, onAdd, onEdit, onDe
           </section>
         );
       })}
-      {!days.length && <Empty style={{ marginTop: 24 }} image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing found for this month" />}
+      {!list.length && <Empty style={{ marginTop: 24 }} image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing found for this month" />}
     </Card>
   );
 }

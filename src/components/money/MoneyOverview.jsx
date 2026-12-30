@@ -1,13 +1,14 @@
 import { lazy, Suspense } from 'react';
-import { Button, Card, Col, Empty, Progress, Row, Space, Spin, theme, Typography } from 'antd';
-import { AppstoreOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Empty, Progress, Row, Space, Spin, theme } from 'antd';
+import { AppstoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { useAppData } from '../../context/AppDataContext';
 import { useMoney } from '../../context/MoneyContext';
 import useIsPhone from '../../hooks/useIsPhone';
 import { fromKey } from '../../utils/date';
-import { expensesByCategory, formatLKR, houseProgress, inMonth, totalsOf } from '../../utils/finance';
+import { expensesByCategory, formatLKR, houseProgress, inMonth, isMonthlySaving, totalsOf } from '../../utils/finance';
 import EntryRow from './EntryRow';
-import HouseArt from './HouseArt';
+import HouseCard from './HouseCard';
+import HouseTotals from './HouseTotals';
 import MonthPicker from './MonthPicker';
 
 const CategoryPie = lazy(() => import('./CategoryPie')); // the chart library is large
@@ -23,6 +24,7 @@ export default function MoneyOverview({ month, onMonthChange, onAdd, onEdit, onD
   const totals = totalsOf(current);
   const goal = houseProgress(house, entries, today);
   const categories = expensesByCategory(current);
+  const recent = current.filter((e) => e.type !== 'saving').slice(0, 6);
   const used = totals.income > 0 ? Math.round(((totals.expenses + totals.savings) / totals.income) * 100) : null;
   const gap = isPhone ? 12 : 16;
 
@@ -71,29 +73,11 @@ export default function MoneyOverview({ month, onMonthChange, onAdd, onEdit, onD
         </div>
       </section>
 
-      <button type="button" className="myday-house-card" onClick={() => onShow('house')}>
-        <HouseArt percent={goal.percent} />
-        <span className="myday-house-card-text">
-          <small>Our Dream House</small>
-          <b>{formatLKR(goal.saved)}</b>
-          {goal.cost > 0 ? (
-            <>
-              <Progress percent={goal.percent} size="small" strokeColor="#16a34a" />
-              <small>
-                {goal.monthlyTarget > 0
-                  ? `This month ${formatLKR(goal.savedThisMonth)} of ${formatLKR(goal.monthlyTarget)}`
-                  : `of ${formatLKR(goal.cost)}`}
-              </small>
-            </>
-          ) : (
-            <small>Tap to set your goal</small>
-          )}
-        </span>
-        <RightOutlined />
-      </button>
-
       <Row gutter={[gap, gap]}>
-        <Col xs={24} lg={12}>
+        <Col xs={24} lg={12} xl={8}>
+          <HouseCard goal={goal} onOpen={() => onShow('house')} />
+        </Col>
+        <Col xs={24} lg={12} xl={8}>
           <Card
             title="Where the money went"
             extra={
@@ -117,7 +101,7 @@ export default function MoneyOverview({ month, onMonthChange, onAdd, onEdit, onD
             )}
           </Card>
         </Col>
-        <Col xs={24} lg={12}>
+        <Col xs={24} xl={8}>
           <Card
             title="Recent transactions"
             extra={
@@ -128,7 +112,12 @@ export default function MoneyOverview({ month, onMonthChange, onAdd, onEdit, onD
             style={{ height: '100%' }}
           >
             {current.length ? (
-              current.slice(0, 6).map((e) => <EntryRow key={e.id} entry={e} onEdit={onEdit} onDelete={onDelete} showDate />)
+              <>
+                {recent.map((e) => (
+                  <EntryRow key={e.id} entry={e} onEdit={onEdit} onDelete={onDelete} showDate />
+                ))}
+                <HouseTotals entries={current.filter(isMonthlySaving)} title="Added to the house this month" onOpen={() => onShow('house')} />
+              </>
             ) : (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing recorded yet">
                 <Button type="primary" icon={<PlusOutlined />} onClick={() => onAdd('expense')}>
@@ -139,9 +128,6 @@ export default function MoneyOverview({ month, onMonthChange, onAdd, onEdit, onD
           </Card>
         </Col>
       </Row>
-      <Typography.Text type="secondary" style={{ display: 'block', textAlign: 'center', fontSize: 12 }}>
-        Remaining balance = income − expenses − house savings
-      </Typography.Text>
     </Space>
   );
 }

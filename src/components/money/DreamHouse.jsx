@@ -1,16 +1,14 @@
 import { useState } from 'react';
-import { Button, Card, Col, DatePicker, Empty, Form, Modal, Progress, Row, Space, Statistic, Typography } from 'antd';
+import { Button, Card, Col, Collapse, DatePicker, Empty, Form, Modal, Progress, Row, Space, Statistic, Typography } from 'antd';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { useAppData } from '../../context/AppDataContext';
 import { useMoney } from '../../context/MoneyContext';
 import useIsPhone from '../../hooks/useIsPhone';
 import { DATE_FORMAT, fromKey } from '../../utils/date';
-import { formatLKR, houseProgress } from '../../utils/finance';
+import { formatLKR, houseProgress, iconFor, savingsByPerson } from '../../utils/finance';
 import EntryRow from './EntryRow';
 import HouseArt from './HouseArt';
 import { AmountInput } from './TransactionForm';
-
-const PAGE = 10;
 
 function GoalForm({ house, onClose }) {
   const { saveSettings } = useMoney();
@@ -92,13 +90,30 @@ function outlook(goal, today) {
   return 'Set a monthly target to see when you could finish.';
 }
 
-/** Our Dream House: the goal, the progress and every contribution. */
+/** A person or a category with what was saved in total. Opens to show the details. */
+function TotalRow({ icon, name, total, entries }) {
+  return (
+    <span className="myday-contributor">
+      <span className="myday-entry-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="myday-entry-text">
+        <b>{name}</b>
+        <small>
+          {entries.length} contribution{entries.length === 1 ? '' : 's'}
+        </small>
+      </span>
+      <span className="myday-entry-amount is-saving">{formatLKR(total)}</span>
+    </span>
+  );
+}
+
+/** Our Dream House: the goal, the progress, and the savings by person and category. */
 export default function DreamHouse({ onAdd, onEdit, onDelete }) {
   const { today } = useAppData();
-  const { house, entries } = useMoney();
+  const { house, entries, personOf, categories } = useMoney();
   const isPhone = useIsPhone();
   const [editing, setEditing] = useState(false);
-  const [shown, setShown] = useState(PAGE);
   const goal = houseProgress(house, entries, today);
   const gap = isPhone ? 12 : 16;
 
@@ -155,15 +170,29 @@ export default function DreamHouse({ onAdd, onEdit, onDelete }) {
         </Card>
       )}
 
-      <Card title={`Contributions (${goal.contributions.length})`}>
-        {goal.contributions.slice(0, shown).map((e) => (
-          <EntryRow key={e.id} entry={e} onEdit={onEdit} onDelete={onDelete} showDate />
-        ))}
-        {goal.contributions.length > shown && (
-          <Button type="link" block onClick={() => setShown(shown + PAGE)}>
-            Show more
-          </Button>
-        )}
+      <Card title="Contributions">
+        <Collapse
+          ghost
+          expandIconPosition="end"
+          className="myday-contributors"
+          items={savingsByPerson(goal.contributions).map((p) => ({
+            key: p.person,
+            label: <TotalRow icon={personOf(p.person).icon} name={personOf(p.person).name} {...p} />,
+            children: (
+              <Collapse
+                ghost
+                expandIconPosition="end"
+                items={p.categories.map((c) => ({
+                  key: c.category,
+                  label: <TotalRow icon={iconFor({ type: 'saving', category: c.category }, categories)} name={c.category} {...c} />,
+                  children: c.entries.map((e) => (
+                    <EntryRow key={e.id} entry={e} onEdit={onEdit} onDelete={onDelete} showDate showPerson={false} />
+                  )),
+                }))}
+              />
+            ),
+          }))}
+        />
         {!goal.contributions.length && (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Every rupee counts. Add your first contribution.">
             <Button icon={<PlusOutlined />} onClick={() => onAdd('saving')}>

@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { App, Button, DatePicker, Form, Input, InputNumber, Modal, Segmented, Space, Typography } from 'antd';
+import { App, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Segmented, Space } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useAppData } from '../../context/AppDataContext';
 import { useMoney } from '../../context/MoneyContext';
@@ -13,7 +13,6 @@ import {
   formatLKR,
   MAX_AMOUNT,
   NEEDS,
-  SAVING_CATEGORY,
 } from '../../utils/finance';
 import CategoryDialog from './CategoryDialog';
 import PersonPicker from './PersonPicker';
@@ -77,6 +76,9 @@ export default function TransactionForm({ open, entry, type: startType, onCancel
   const amountRef = useRef(null);
   const entryId = useRef(null);
   const date = Form.useWatch('date', form);
+  const kinds = activeCategories(categories, 'saving');
+  const onlySaving = useRef(null); // no need to ask while there is just one
+  onlySaving.current = kinds.length === 1 ? kinds[0][0] : undefined;
 
   useEffect(() => {
     if (!open) return;
@@ -85,16 +87,17 @@ export default function TransactionForm({ open, entry, type: startType, onCancel
     form.resetFields();
     form.setFieldsValue({
       amount: entry?.amount ?? null,
-      category: entry?.category,
+      category: entry ? entry.category : startType === 'saving' ? onlySaving.current : undefined,
       date: fromKey(entry?.date || today),
       note: entry?.note || '',
       need: entry?.need || 'necessary',
       person: entry?.person || me,
+      earlier: entry?.earlier || false,
     });
   }, [open, entry, startType, today, me, form]);
 
   // An old entry may use a category that has been removed since.
-  const options = type === 'saving' ? [] : [
+  const options = [
     ...Object.entries(categories[type])
       .filter(([name, c]) => !c.removed || (entry?.type === type && name === entry.category))
       .map(([value, c]) => ({ value, label: value, icon: c.icon })),
@@ -116,7 +119,7 @@ export default function TransactionForm({ open, entry, type: startType, onCancel
 
   const changeType = (next) => {
     setType(next);
-    form.setFieldValue('category', undefined);
+    form.setFieldValue('category', next === 'saving' ? onlySaving.current : undefined);
   };
 
   const submit = async () => {
@@ -130,7 +133,6 @@ export default function TransactionForm({ open, entry, type: startType, onCancel
       ...values,
       id: entryId.current,
       type,
-      category: type === 'saving' ? SAVING_CATEGORY : values.category,
       date: values.date.format(DATE_FORMAT),
     };
     const same = findDuplicate(entries, draft);
@@ -194,17 +196,20 @@ export default function TransactionForm({ open, entry, type: startType, onCancel
           <AmountInput ref={amountRef} className="myday-amount" aria-label="Amount in rupees" />
         </Form.Item>
 
-        {type === 'saving' ? (
-          <Typography.Paragraph type="secondary">
-            Money put aside for the house. It is not counted as an expense.
-          </Typography.Paragraph>
-        ) : (
-          <Form.Item name="category" rules={[{ required: true, message: 'Pick a category' }]}>
-            <Chips
-              className="myday-chips-grid"
-              options={options}
-              onChange={(name) => (name === EDIT ? setEditing(true) : pickCategory(type, name))}
-            />
+        <Form.Item
+          name="category"
+          label={type === 'saving' ? 'Where is it saved?' : undefined}
+          rules={[{ required: true, message: 'Pick a category' }]}
+        >
+          <Chips
+            className="myday-chips-grid"
+            options={options}
+            onChange={(name) => (name === EDIT ? setEditing(true) : pickCategory(type, name))}
+          />
+        </Form.Item>
+        {type === 'saving' && (
+          <Form.Item name="earlier" valuePropName="checked" extra="Tick this for money you already had. It counts for the house, but not in this month’s balance.">
+            <Checkbox>Saved before using MyDay</Checkbox>
           </Form.Item>
         )}
 

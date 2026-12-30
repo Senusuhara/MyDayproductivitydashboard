@@ -5,17 +5,20 @@ import { useMoney } from '../../context/MoneyContext';
 import { activeCategories, checkCategoryName, NEEDS } from '../../utils/finance';
 
 const ICONS = [
+  '🏦', '🐷', '💎', '🪙',
   '🏷️', '🎓', '👶', '🐶', '🎁', '✈️', '📱', '🌐', '💇', '👗', '🏋️', '🎬',
   '☕', '🍰', '🏥', '🚗', '🏠', '🔧', '🛡️', '🙏', '🌱', '📚', '💳', '💵',
 ];
 
-/** Add and remove expense or income categories. */
+const firstIcon = (type) => (type === 'saving' ? '🏦' : '🏷️');
+
+/** Add and remove expense, income or house savings categories. */
 export default function CategoryDialog({ open, type: startType = 'expense', onClose, onAdded }) {
   const { categories, entries, saveSettings } = useMoney();
   const { message } = App.useApp();
   const [type, setType] = useState(startType);
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState(ICONS[0]);
+  const [icon, setIcon] = useState(firstIcon(startType));
   const [need, setNeed] = useState('optional');
   const [error, setError] = useState(null);
 
@@ -23,7 +26,7 @@ export default function CategoryDialog({ open, type: startType = 'expense', onCl
     if (!open) return;
     setType(startType);
     setName('');
-    setIcon(ICONS[0]);
+    setIcon(firstIcon(startType));
     setNeed('optional');
     setError(null);
   }, [open, startType]);
@@ -67,11 +70,13 @@ export default function CategoryDialog({ open, type: startType = 'expense', onCl
         value={type}
         onChange={(t) => {
           setType(t);
+          setIcon(firstIcon(t));
           setError(null);
         }}
         options={[
           { value: 'expense', label: 'Expenses' },
           { value: 'income', label: 'Income' },
+          { value: 'saving', label: 'House' },
         ]}
       />
       <div className="myday-new-category">
@@ -97,7 +102,7 @@ export default function CategoryDialog({ open, type: startType = 'expense', onCl
             prefix={icon}
             value={name}
             maxLength={24}
-            placeholder="New category name"
+            placeholder={type === 'saving' ? 'e.g. HNB savings' : 'New category name'}
             status={error ? 'error' : undefined}
             onChange={(e) => {
               setName(e.target.value);

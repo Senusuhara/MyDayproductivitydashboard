@@ -112,7 +112,8 @@ export default function News() {
         })}
       />
       <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 16 }}>
-        Headlines and links come directly from the publishers’ public RSS feeds. MyDay does not write or edit news.
+        Headlines, pictures and links come from the publishers. Summaries in simple English are written by AI from the
+        publisher’s text and can contain mistakes, so open the story to check anything important.
       </Typography.Paragraph>
     </Card>
   );

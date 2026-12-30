@@ -1,6 +1,6 @@
 /**
  * Free, publicly available RSS/Atom feeds used for the Daily News section.
- * Only headlines, a short snippet and a link back to the publisher are stored.
+ * Only the headline, a short summary, a picture address and a link to the publisher are stored.
  *
  * Feeds occasionally change URL or go offline – edit this list freely.
  * Each category falls back gracefully if one or more sources fail.

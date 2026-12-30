@@ -53,7 +53,9 @@ To test without touching real data, install the Firebase CLI, run
 Both people sign in with the same account. The first time, **Money** asks for the two names, and then who uses this
 device; each transaction gets that person's name, and it can be switched in the form. The data is in
 `users/{uid}/money/{YYYY-MM}` and `users/{uid}/settings/money`, so the account rules already cover it. House savings
-are their own transaction type: they lower the remaining balance but are never counted as an expense. Removing a
+are their own transaction type: they lower the remaining balance but are never counted as an expense. Each one has a
+category (e.g. a bank account), and the House tab shows totals by person and category. Savings marked **Saved before using
+MyDay** count for the house but not for any month. Removing a
 category only hides it; old transactions keep it. The calculations are in `src/utils/finance.js`.
 
 ### Morning quote notification (free)
@@ -98,6 +100,7 @@ changes.
 ├── scripts/
 │   ├── feeds.mjs                  # list of free RSS feeds per category (edit freely)
 │   ├── fetch-news.mjs             # RSS → public/news.json
+│   ├── summaries.mjs              # pictures and simple summaries for each story
 │   ├── send-quotes.mjs            # morning quote notifications
 │   ├── generate-icons.mjs         # draws the Home Screen icons
 │   ├── pwa-plugin.mjs             # builds the offline service worker
@@ -189,8 +192,12 @@ Pages needs a public repository on the free plan, so that step is skipped once i
   appear whenever the workflow last ran, at most about 3 hours old.
 - GitHub turns off scheduled workflows in repositories with no activity for 60 days. Re-enable them from the
   Actions tab, or push a commit.
-- Only the headline, a short snippet, the source name and a link to the original article are stored. MyDay
-  never writes or changes news. If a feed fails, the News page says which source failed and the other sources still show.
+- Each story has the publisher's headline, a summary in simple English, a picture and a link to the original. The
+  summaries are written by Google's Gemini from the publisher's page (`scripts/summaries.mjs`) and can contain mistakes.
+  The article text itself is not stored. When a page is paid or refuses to be read, only the feed's description is used.
+- Summaries need a free API key: create one at https://aistudio.google.com/apikey (no payment details) and add it to the
+  repository as the Actions secret `GEMINI_API_KEY`. Without it, stories show the publisher's own description.
+- If a feed fails, the News page says which source failed and the other sources still show.
 - To change sources, edit `scripts/feeds.mjs`.
 
 ## Tech (all free and open source)

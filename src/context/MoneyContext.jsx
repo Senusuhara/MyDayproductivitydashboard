@@ -85,7 +85,7 @@ export function MoneyProvider({ children }) {
       saveSettings: (changes) => inBackground(cloud.saveSettings(changes)),
       saveEntry: (entry, previous) => {
         const stamp = new Date().toISOString();
-        const { id, type, amount, date, category, note, need, person } = entry;
+        const { id, type, amount, date, category, note, need, person, earlier } = entry;
         // Every field is always written, so nothing is left over from an earlier version.
         const complete = {
           id,
@@ -95,6 +95,7 @@ export function MoneyProvider({ children }) {
           category,
           note: note?.trim() || '',
           need: type === 'expense' ? need : null,
+          earlier: type === 'saving' && Boolean(earlier),
           person,
           createdAt: previous?.createdAt || entry.createdAt || stamp,
           updatedAt: stamp,
