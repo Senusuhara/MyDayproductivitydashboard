@@ -1,5 +1,6 @@
 /**
- * Sends the quote of the day as a push notification. Run every hour in the morning by
+ * Sends the quote of the day, and today's general knowledge to the devices that asked for
+ * it, as push notifications. Run every hour in the morning by
  * .github/workflows/morning-quote.yml, using two repository secrets:
  *
  *   FIREBASE_SERVICE_ACCOUNT  JSON key, to read which devices asked for the quote
@@ -12,6 +13,7 @@ import { createSign } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import * as webpush from 'web-push';
 import { VAPID_PUBLIC_KEY } from '../src/cloud/push-key.js';
+import { factsOf } from '../src/data/knowledge/daily.js';
 import { quoteForDate } from '../src/data/quotes.js';
 
 const SITE = 'https://mydayplan-f6393.web.app/';
@@ -78,10 +80,17 @@ export async function run({ api, documents, token, send, now = colomboNow() }) {
   });
   const quote = quoteForDate(now.today);
   const payload = JSON.stringify({ title: 'Good morning ☀️', body: `“${quote.text}” — ${quote.author}` });
+  const facts = factsOf(now.today);
+  const knowledgePayload = JSON.stringify({
+    title: 'අද දවසේ දැනුම 📚',
+    body: `${facts[0].title} තවත් කරුණු ${facts.length - 1}ක් කියවන්න.`,
+    tag: 'myday-knowledge',
+    page: 'knowledge/daily',
+  });
 
   for (const { document } of rows) {
     if (!document) continue;
-    const { subscription: raw, hour, lastSent } = document.fields || {};
+    const { subscription: raw, hour, lastSent, knowledge } = document.fields || {};
     const due = now.hour >= Number(hour?.integerValue ?? 7) && now.hour < LAST_HOUR;
     if (!due || lastSent?.stringValue === now.today) {
       count.notDue += 1;
@@ -91,6 +100,8 @@ export async function run({ api, documents, token, send, now = colomboNow() }) {
     try {
       if (!subscription) throw Object.assign(new Error('unusable'), { statusCode: 410 });
       await send(subscription, payload);
+      // The quote decides whether the device is still there; this one is an extra.
+      if (knowledge?.booleanValue) await send(subscription, knowledgePayload).catch(() => { count.failed += 1; });
       await call(`${document.name}?updateMask.fieldPaths=lastSent`, {
         method: 'PATCH',
         body: JSON.stringify({ fields: { lastSent: { stringValue: now.today } } }),

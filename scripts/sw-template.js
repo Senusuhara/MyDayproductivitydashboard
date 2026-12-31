@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// The morning quote, sent by scripts/send-quotes.mjs
+// The morning quote and general knowledge, sent by scripts/send-quotes.mjs
 self.addEventListener('push', (event) => {
   let message = {};
   try {
@@ -68,17 +68,21 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(message.title || 'MyDay', {
       body: message.body || 'Your quote of the day is ready.',
       icon: urlOf('icons/icon-192.png'),
-      tag: 'myday-quote',
+      tag: message.tag || 'myday-quote',
+      data: { page: message.page || '' },
     }),
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const page = event.notification.data?.page;
+  const target = self.registration.scope + (page ? `#/${page}` : '');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => w.url.startsWith(self.registration.scope));
-      return open ? open.focus() : self.clients.openWindow(self.registration.scope);
+      if (!open) return self.clients.openWindow(target);
+      return open.focus().then((w) => page && w.navigate(target).catch(() => {}));
     }),
   );
 });

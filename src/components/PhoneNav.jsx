@@ -1,4 +1,4 @@
-const SHORT_LABELS = { dashboard: 'Home' };
+const SHORT_LABELS = { dashboard: 'Home', knowledge: 'දැනුම' };
 
 /** Bottom tab bar for phones. */
 export default function PhoneNav({ pages, page, onNavigate }) {

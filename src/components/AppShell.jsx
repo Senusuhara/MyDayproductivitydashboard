@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, App, Button, Grid, Layout, Menu, Space, Spin, Tooltip, Typography } from 'antd';
 import {
+  BulbOutlined,
   CheckSquareOutlined,
   DashboardOutlined,
   LockOutlined,
@@ -16,6 +17,7 @@ import { useAccount } from '../context/AccountContext';
 import { useLock } from '../context/LockContext';
 import { getSaveFailed, subscribe } from '../store/dataStore';
 import useHashPage from '../hooks/useHashPage';
+import useKnowledgeNotice from '../hooks/useKnowledgeNotice';
 import useReviewReminder from '../hooks/useReviewReminder';
 import useIsPhone from '../hooks/useIsPhone';
 import LiveClock from './LiveClock';
@@ -26,9 +28,11 @@ import SyncStatus from './SyncStatus';
 import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
 import Settings from '../pages/Settings';
+import { KNOWLEDGE_MENU, viewPath } from '../data/knowledge/menu';
 
 const Money = lazy(() => import('../pages/Money'));
 const News = lazy(() => import('../pages/News'));
+const Knowledge = lazy(() => import('../pages/Knowledge'));
 
 const { Sider, Header, Content, Footer } = Layout;
 
@@ -37,6 +41,7 @@ const PAGES = {
   tasks: { label: 'Tasks', icon: <CheckSquareOutlined />, component: Tasks },
   money: { label: 'Money', icon: <WalletOutlined />, component: Money },
   news: { label: 'News', icon: <ReadOutlined />, component: News },
+  knowledge: { label: 'සාමාන්‍ය දැනුම', icon: <BulbOutlined />, component: Knowledge, submenu: KNOWLEDGE_MENU, pathOf: viewPath },
   settings: { label: 'Settings', icon: <SettingOutlined />, component: Settings },
 };
 
@@ -58,11 +63,13 @@ export default function AppShell({ isDark }) {
   const screens = Grid.useBreakpoint();
   const isPhone = useIsPhone(); // bottom tabs
   const isMobile = !screens.lg; // slide-in menu
-  const [page, view, navigate] = useHashPage(PAGE_KEYS, 'dashboard', MOVED);
+  const [page, view, navigate, detail] = useHashPage(PAGE_KEYS, 'dashboard', MOVED);
   const [collapsed, setCollapsed] = useState(isMobile);
   const { notification } = App.useApp();
 
   useReviewReminder(notification, page === 'tasks' && view === 'day-end', () => navigate('tasks/day-end'));
+
+  useKnowledgeNotice(notification, page === 'knowledge', () => navigate('knowledge/daily'));
 
   useEffect(() => setCollapsed(isMobile), [isMobile]);
 
@@ -98,10 +105,15 @@ export default function AppShell({ isDark }) {
         </div>
         <Menu
           mode="inline"
-          selectedKeys={[page]}
+          selectedKeys={[PAGES[page].submenu ? PAGES[page].pathOf(view || 'home') : page]}
           onClick={({ key }) => go(key)}
           style={{ borderInlineEnd: 0, padding: '0 8px' }}
-          items={Object.entries(PAGES).map(([key, p]) => ({ key, icon: p.icon, label: p.label }))}
+          items={Object.entries(PAGES).map(([key, p]) => ({
+            key: p.submenu ? `${key}-menu` : key,
+            icon: p.icon,
+            label: p.label,
+            children: p.submenu?.map((m) => ({ key: p.pathOf(m.key), label: `${m.icon} ${m.label}` })),
+          }))}
         />
       </Sider>}
       {!isPhone && isMobile && !collapsed && (
@@ -169,10 +181,10 @@ export default function AppShell({ isDark }) {
           <Suspense fallback={<Spin size="large" style={{ display: 'block', margin: '80px auto' }} />}>
             {isPhone ? (
               <div key={page} className="myday-page">
-                <Page view={view} navigate={go} />
+                <Page view={view} detail={detail} navigate={go} />
               </div>
             ) : (
-              <Page view={view} navigate={go} />
+              <Page view={view} detail={detail} navigate={go} />
             )}
           </Suspense>
         </Content>

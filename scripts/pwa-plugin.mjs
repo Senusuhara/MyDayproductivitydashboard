@@ -24,7 +24,7 @@ export default function pwaPlugin() {
       const template = readFileSync(new URL('./sw-template.js', import.meta.url), 'utf8');
       const files = walk(outDir)
         .map((f) => relative(outDir, f).replaceAll('\\', '/'))
-        .filter((f) => f !== 'news.json' && f !== 'sw.js')
+        .filter((f) => f !== 'news.json' && f !== 'sw.js' && !f.startsWith('knowledge/'))
         .sort();
       const hash = createHash('sha256').update(template);
       files.forEach((f) => hash.update(f).update(readFileSync(join(outDir, f))));

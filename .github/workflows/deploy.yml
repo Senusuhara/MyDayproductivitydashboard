@@ -23,7 +23,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       old_address: ${{ steps.repo.outputs.public }}
     steps:
@@ -43,6 +43,14 @@ jobs:
         timeout-minutes: 8
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # optional, for the summaries
+
+      # Current affairs for the General Knowledge page. The earlier months are copied from the live
+      # site first. If that fails the run stops, because publishing without them would delete them.
+      - name: Fetch current affairs
+        run: npm run fetch-knowledge
+        timeout-minutes: 5
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # optional, for the Sinhala summaries and questions
 
       - run: npm run build
 

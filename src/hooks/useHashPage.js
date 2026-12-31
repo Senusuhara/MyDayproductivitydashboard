@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
  * Minimal hash-based navigation (#/tasks or #/tasks/progress). Hash URLs work on
  * GitHub Pages without any server-side rewrite rules, and no router dependency is
  * needed. `moved` maps addresses of removed pages to their new place.
- * Returns [page, view, navigate].
+ * Returns [page, view, navigate, detail]; detail is the optional third part.
  */
 export default function useHashPage(validPages, fallback, moved = {}) {
   const read = useCallback(() => {
@@ -25,6 +25,6 @@ export default function useHashPage(validPages, fallback, moved = {}) {
     window.location.hash = `/${target}`;
   }, []);
 
-  const [page, view] = path.split('/');
-  return [page, view, navigate];
+  const [page, view, detail] = path.split('/');
+  return [page, view, navigate, detail];
 }

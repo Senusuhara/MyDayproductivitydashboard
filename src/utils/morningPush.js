@@ -1,7 +1,7 @@
 import { VAPID_PUBLIC_KEY } from '../cloud/push-key';
 import { uid } from './storage';
 
-const KEY = 'myday:morningPush'; // { id, hour } while turned on for this device
+const KEY = 'myday:morningPush'; // { id, hour, knowledge } while turned on for this device
 
 export const pushSupported = () =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -39,6 +39,14 @@ export async function enableMorningPush(hour, saveDevice) {
 export async function changeMorningHour(hour, saveDevice) {
   const next = { ...loadMorningPush(), hour };
   await saveDevice(next.id, { hour });
+  localStorage.setItem(KEY, JSON.stringify(next));
+  return next;
+}
+
+/** Whether the morning also brings today's general knowledge. */
+export async function setMorningKnowledge(knowledge, saveDevice) {
+  const next = { ...loadMorningPush(), knowledge };
+  await saveDevice(next.id, { knowledge });
   localStorage.setItem(KEY, JSON.stringify(next));
   return next;
 }
